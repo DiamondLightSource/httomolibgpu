@@ -19,6 +19,10 @@ Generate the API pages and build HTML::
 
     bash docs/sphinx-build.sh
 
+On Windows, run the batch script from the activated documentation environment::
+
+    docs\build_sphinx_docs.bat
+
 Open ``docs/build/index.html`` in a browser. An optional first argument selects
 a different output directory. The script stops on errors and treats Sphinx
 warnings as failures. It updates generated API pages without deleting the
