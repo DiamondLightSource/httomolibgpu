@@ -8,7 +8,9 @@ Check that CUDA execution is available before attempting a GPU operation. This s
 Usage and parameters
 --------------------
 
-operation supplies context for the error; device_id optionally checks a particular device. A failed check raises an exception. This helper validates availability and does not process tomography data.
+``operation`` supplies context for the error; ``device_index`` optionally checks
+a particular CUDA device. A failed check raises ``RuntimeError``. This helper
+validates availability and does not process tomography data.
 
 Implementation reference
 ------------------------

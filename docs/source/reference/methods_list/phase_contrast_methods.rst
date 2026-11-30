@@ -17,9 +17,11 @@ When we record propagation-based phase contrast images (e.g., at a certain dista
 a mixture of absorption and phase effects. To reconstruct a clean 3D volume, we must separate phase from intensity.
 This process is called the phase retrieval. The Paganin method :cite:`Paganin02`  provides a simple, robust way to do this.
 
-The Paganin formula is the following, see eq.10 in :cite:`paganin2020boosting`:
+The library returns the dimensionless phase-retrieved attenuation projection
+:math:`p(x,y)`, including the negative logarithm. Using the single-material
+physical model in :cite:`Paganin02` and :cite:`paganin2020boosting`, this is:
 
-.. math:: T(x,y) = - \frac{1}{\mu}\ln\left (\mathcal{F}^{-1}\left
+.. math:: p(x,y) = - \ln\left (\mathcal{F}^{-1}\left
     (\frac{\mathcal{F}\left [ I(x, y, z = \Delta) / I_{0} \right ]}{1 +
         \frac{\delta\Delta}{\mu}\left ( k_x^2 + k_y^2 \right )}  \right )\right ),
 
@@ -39,13 +41,38 @@ where:
 
 One can re-write the formula above as:
 
-.. math:: T(x,y) = - \frac{1}{\mu}\ln\left (\mathcal{F}^{-1}\left
+.. math:: p(x,y) = - \ln\left (\mathcal{F}^{-1}\left
     (\frac{\mathcal{F}\left [ I(x, y, z = \Delta) / I_{0} \right ]}{1 +
         \alpha \left ( k_x^2 + k_y^2 \right )}  \right )\right ),
 
 where:
 
 .. math:: \alpha = \frac{\lambda \Delta \delta}{4 \pi \beta}.
+
+**Returned projections and optional thickness conversion**
+
+The filtered, normalised transmission inside the logarithm is dimensionless,
+so :func:`~httomolibgpu.prep.phase.paganin_filter` returns dimensionless
+attenuation projections. Pass these projections directly to a transmission
+reconstruction method; the negative logarithm has already been applied.
+
+For a homogeneous material with known attenuation coefficient :math:`\mu`
+at the beam energy, the projected material thickness :math:`t(x,y)` is:
+
+.. math::
+
+    p(x,y) = \mu\,t(x,y), \qquad t(x,y) = \frac{p(x,y)}{\mu}.
+
+Thickness has units of length: for example, :math:`\mu` in
+:math:`\mathrm{mm}^{-1}` gives :math:`t` in millimetres. If the filtered
+transmission is :math:`e^{-1}`, the returned projection is 1; with
+:math:`\mu=2\,\mathrm{mm}^{-1}`, the corresponding thickness is 0.5 mm.
+
+The function does not perform this thickness conversion. Its
+``ratio_delta_beta`` parameter sets :math:`\delta/\beta` for the filter;
+that ratio alone does not determine the absolute attenuation coefficient
+:math:`\mu`. Converting to thickness requires independent material information
+and the homogeneous-material assumption.
 
 **Where and how to use it:**
 

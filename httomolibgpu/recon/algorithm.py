@@ -308,7 +308,7 @@ def LPRec3d_tomobar(
 
     Parameters
     ----------
-    data : cp.ndarray or tuple[int, int, int]
+    data : cp.ndarray or tuple of int
         CuPy projections in (angles, detector rows, detector columns) order;
         float32 or uint16. A shape tuple enables DeviceMemStack memory estimation.
     angles : np.ndarray
@@ -343,7 +343,7 @@ def LPRec3d_tomobar(
         and odd-width cropping. False selects TomoBAR quantitative normalisation.
 
     **kwargs : dict, optional
-        Additional :class:`tomobar.options.FourierOptions` fields.
+        Additional native ``tomobar.options.FourierOptions`` fields.
 
     Returns
     -------

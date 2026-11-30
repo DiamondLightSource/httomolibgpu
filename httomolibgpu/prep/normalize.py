@@ -67,18 +67,18 @@ def dark_flat_field_correction(
         3D flat field data as a CuPy array.
     darks : cp.ndarray
         3D dark field data as a CuPy array.
-    flats_multiplier: float,int
+    flats_multiplier: float or int
         A multiplier to apply to flats, can work as an intensity compensation constant.
-    darks_multiplier: float,int
+    darks_multiplier: float or int
         A multiplier to apply to darks, can work as an intensity compensation constant.
-    upper_bound : Optional[float, int]
+    upper_bound : float or int, optional
         All values above the upper bound are set to the provided value. Default None.
-    lower_bound : Optional[float, int]
+    lower_bound : float or int, optional
         All values bellow the lower bound are set to the provided value. Default None.
-    clipping_warning: bool,
+    clipping_warning : bool
         Set to True if you want to check if the data is not clipped too much (more than 50%) with the provided upper_bound or/and lower_bound value.
 
-            Returns
+    Returns
     -------
     cp.ndarray
         dark/flat field corrected 3D tomographic data as a CuPy array.

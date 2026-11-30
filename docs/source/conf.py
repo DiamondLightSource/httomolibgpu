@@ -108,8 +108,38 @@ bibtex_bibfiles = ["bibliography/references.bib"]
 
 autosummary_generate = True
 numfig = True
+# Check unresolved API and document references in local builds and CI.
+nitpicky = True
 # Document class attributes once rather than duplicating NumPy Attributes entries.
 napoleon_use_ivar = True
+# Document types beside their parameters; evaluating annotations against GPU
+# mocks would otherwise put mock reprs and expanded typing objects in signatures.
+autodoc_typehints = "none"
+napoleon_preprocess_types = True
+# Link external types directly so CPU-only and offline builds need no inventory
+# downloads. Native ToMoBAR option objects are described in the method guides.
+_cupy_reference = "https://docs.cupy.dev/en/stable/reference/generated/"
+_numpy_reference = "https://numpy.org/doc/stable/reference/"
+_api_type_urls = {
+    "cupy.ndarray": _cupy_reference + "cupy.ndarray.html",
+    "cupy.RawModule": _cupy_reference + "cupy.RawModule.html",
+    "numpy.ndarray": _numpy_reference + "generated/numpy.ndarray.html",
+    "numpy.float32": _numpy_reference + "arrays.scalars.html#numpy.float32",
+    "os.PathLike": "https://docs.python.org/3/library/os.html#os.PathLike",
+}
+napoleon_type_aliases = {
+    name: f"`{name} <{url}>`_" for name, url in _api_type_urls.items()
+}
+napoleon_type_aliases.update(
+    {
+        "cp.ndarray": napoleon_type_aliases["cupy.ndarray"],
+        "cp.RawModule": napoleon_type_aliases["cupy.RawModule"],
+        "np.ndarray": napoleon_type_aliases["numpy.ndarray"],
+        "np.float32": napoleon_type_aliases["numpy.float32"],
+        "float32": napoleon_type_aliases["numpy.float32"],
+        "tomobar.options.Regularisation": "``tomobar.options.Regularisation``",
+    }
+)
 # Each API page already identifies its module; keep function headings compact.
 add_module_names = False
 exclude_patterns = ["**/.ipynb_checkpoints", "**/.virtual_documents"]

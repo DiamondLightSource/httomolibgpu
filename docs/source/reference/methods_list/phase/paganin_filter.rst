@@ -15,7 +15,20 @@ Principle
 Usage and parameters
 --------------------
 
-The positive coefficient alpha depends on wavelength, propagation distance and delta/beta, with the frequency convention included in the implementation. The filter includes a negative logarithm. Larger ratio_delta_beta smooths more. See :ref:`phase_contrast_module` for the physical model, units and real-data illustrations.
+The positive coefficient alpha depends on wavelength, propagation distance and
+delta/beta, with the frequency convention included in the implementation.
+Larger ``ratio_delta_beta`` smooths more.
+
+The function returns dimensionless attenuation projections:
+:math:`p=-\ln(F)`, where :math:`F` is the filtered, normalised transmission.
+The negative logarithm is already included, so the output can be passed
+directly to a transmission reconstruction method.
+
+For a homogeneous material, projected thickness can be calculated separately
+as :math:`t=p/\mu` when the material's attenuation coefficient :math:`\mu`
+is known at the beam energy. The ratio :math:`\delta/\beta` alone does not
+provide :math:`\mu`. See :ref:`phase_contrast_module` for the physical model,
+thickness units and real-data illustrations.
 
 Illustration
 ------------

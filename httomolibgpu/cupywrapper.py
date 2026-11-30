@@ -39,7 +39,28 @@ else:
 
 
 def require_gpu(operation: str, device_index: int | None = None) -> None:
-    """Require CUDA execution, checking the requested device when supplied."""
+    """Require CUDA execution, checking the requested device when supplied.
+
+    Parameters
+    ----------
+    operation : str
+        Operation name included in the error message.
+    device_index : int, optional
+        CUDA device index to check by allocating a small array on that device.
+        None uses the backend availability established when this module loaded.
+        The caller's active device is restored after the check.
+
+    Returns
+    -------
+    None
+        Return normally when the required CUDA device is available.
+
+    Raises
+    ------
+    RuntimeError
+        If CuPy or CUDA is unavailable, or the requested device cannot allocate
+        an array.
+    """
     if not cupy_run:
         raise RuntimeError(
             f"{operation} requires CuPy and an accessible CUDA GPU: {_gpu_error}"

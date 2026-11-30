@@ -8,7 +8,12 @@ Inspect supported arrays for NaN and infinity values, optionally correct them, a
 Usage and parameters
 --------------------
 
-infsnans_correct enables correction; zeros_warning checks whether more than half the array is zero. verbosity controls reporting and data_to_method_name identifies the upstream operation. Inspect the source of invalid data rather than relying only on replacement values.
+``infsnans_correct`` enables checking and correction of NaN and infinity values.
+``verbosity`` controls reporting, and ``data_to_method_name`` identifies the
+upstream operation. Inspect the source of invalid data rather than relying only
+on replacement values.
+
+``zeros_warning`` is currently unused; the zero-content check is disabled.
 
 Implementation reference
 ------------------------

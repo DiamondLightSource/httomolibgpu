@@ -308,6 +308,18 @@ def _create_mask(nrow, ncol, radius, drop):
 
 
 def round_up(x: float) -> int:
+    """Round a finite real value away from zero.
+
+    Parameters
+    ----------
+    x : float
+        Value to round. Exact integers are unchanged.
+
+    Returns
+    -------
+    int
+        Ceiling for nonnegative input, or floor for negative input.
+    """
     if x >= 0.0:
         return int(math.ceil(x))
     else:
@@ -489,7 +501,7 @@ def find_center_360(
         Index of the slice to be used for estimate the CoR and the overlap. If 'None' is given, the zero slice will be used.
     win_width : int, optional
         Window width used for finding the overlap area.
-    side : {None, left, right}, optional
+    side : {None, "left", "right"}, optional
         Chose between "left", "right" and "None" corresponds to fully automated determination of the side.
     denoise : bool, optional
         Apply the Gaussian filter if True.
@@ -921,13 +933,13 @@ def find_center_metric_recon(
         3D [angles, 1, detX] tomographic data as a CuPy array.
     angles : np.ndarray
         An array of angles given in radians.
-    metric_type : str,
+    metric_type : str
         Type of image quality metric to use on the reconstructed image. Available metrics are :code:`'entropy'`, :code:`'tv'`, :code:`'sharpness'`.
     range : int
         CoR search range/radius. The search will be performed in the range: :code:`[-range:cor_initialisation_value:range]`.
     step : float
         Step for CoR value.
-    reconstruction_method : str,
+    reconstruction_method : str
         Type of the reconstruction method to be used. Choose from: :code:`"LPRec3d_tomobar"`, :code:`"FBP3d_tomobar"`, :code:`"SIRT3d_tomobar"`, :code:`"CGLS3d_tomobar"`. Default :code:`'LPRec3d_tomobar'`.
     ind : int, optional
         Index of the slice to be used for estimate the CoR. If 'None' is given, the zero slice will be used.
@@ -942,7 +954,7 @@ def find_center_metric_recon(
         The default value when  :code:`squared_mask_x_y_size = None` is the mask in the center of the reconstructed image (not always the best position as many ring artifacts are present) with a size of 50% of the reconstructed image size.
     gaussian_filter_sigma: float, optional
         Enable gaussian filtering of the reconstructed image, highly recommended for noisy data. Good range of values 1.0-4.0.
-    save_recon_tiff: path, optional
+    save_recon_tiff : str or os.PathLike, optional
         Path to output directory for the saved reconstruction image when :code:`CoR = cor_initialisation_value` and also the masked image. Useful for debugging.
 
     Returns
@@ -1105,7 +1117,20 @@ def find_center_metric_recon(
 
 
 def image_entropy(image: np.ndarray) -> float:
-    """Compute the Shannon entropy of a reconstructed (cropped) 2D image."""
+    """Compute the Shannon entropy of a reconstructed image's histogram.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Nonempty, finite 2D image with at least ten rows. The histogram uses
+        image.shape[0] // 10 bins spanning the image's intensity range.
+
+    Returns
+    -------
+    float
+        Histogram entropy in bits. Compare images using consistent crops and
+        intensity scaling; the metric also responds to noise.
+    """
 
     bins = (
         np.shape(image)[0] // 10
@@ -1120,7 +1145,20 @@ def image_entropy(image: np.ndarray) -> float:
 
 
 def gradient_energy(image: np.ndarray) -> float:
-    """Compute the gradient energy of a reconstructed (cropped) 2D image."""
+    """Sum the gradient magnitudes of a reconstructed image.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Finite 2D floating-point image. Forward differences are used, with a
+        zero derivative at the last row or column for the corresponding axis.
+
+    Returns
+    -------
+    float
+        Sum of Euclidean gradient magnitudes. Compare images using consistent
+        crops and intensity scaling.
+    """
 
     # gradients
     gx = np.zeros_like(image)
@@ -1134,7 +1172,25 @@ def gradient_energy(image: np.ndarray) -> float:
 
 
 def sharpness_metric(image: np.ndarray) -> float:
-    """Variance of the Laplacian; higher values indicate sharper images."""
+    """Compute Laplacian variance; higher values indicate sharper images.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Finite 2D floating-point image passed to scipy.ndimage.laplace with
+        its default boundary handling.
+
+    Returns
+    -------
+    float
+        Variance of the Laplacian. High-frequency noise can also increase
+        this score.
+
+    Notes
+    -----
+    find_center_metric_recon currently minimises every metric, including
+    this one. Inspect the candidate images and score curve when using it.
+    """
 
     lap = laplace(image)
 
@@ -1147,6 +1203,26 @@ def square_mask_bounds(
     centre_y: float,
     size_pct: float,
 ) -> tuple[int, int, int, int]:
+    """Return clipped bounds for a square crop around an image coordinate.
+
+    Parameters
+    ----------
+    image : cupy.ndarray or numpy.ndarray
+        Image whose first two dimensions define the height and width.
+    centre_x : float
+        Horizontal centre coordinate in pixels.
+    centre_y : float
+        Vertical centre coordinate in pixels.
+    size_pct : float
+        Requested square side as a percentage of the smaller image dimension.
+        Integer rounding and clipping at image edges can reduce its size.
+
+    Returns
+    -------
+    tuple of int
+        (x_start, x_end, y_start, y_end), with exclusive end bounds. Crop with
+        image[y_start:y_end, x_start:x_end]. The input is unchanged.
+    """
     height, width = image.shape[:2]
 
     # Square side length as percentage of image size
@@ -1165,6 +1241,21 @@ def square_mask_bounds(
 
 # Rescale each image independently to uint16
 def to_uint16(arr: np.ndarray) -> np.ndarray:
+    """Rescale an array's intensity range to uint16 for display or saving.
+
+    Parameters
+    ----------
+    arr : numpy.ndarray
+        Nonempty array of finite real values. Scaling uses the minimum and
+        maximum over the whole array; the input is unchanged.
+
+    Returns
+    -------
+    numpy.ndarray
+        Array with the input shape and dtype uint16. The minimum maps to 0
+        and the maximum to 65535, with intermediate values rounded. Constant
+        input produces zeros. Independent calls use independent scales.
+    """
     arr_min = np.nanmin(arr)
     arr_max = np.nanmax(arr)
 

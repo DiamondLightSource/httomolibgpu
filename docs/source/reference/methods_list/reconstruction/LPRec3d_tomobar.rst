@@ -47,7 +47,13 @@ Most of parameters are self-explanatory from the method's API :func:`httomolibgp
            Applying circular masking :code:`recon_mask_radius=0.9`.
 
 
-* :code:`filter_type` and :code:`filter_freq_cutoff` control the type of filter and the cut-off frequency applied. Different results therefore can be achieved, for instance, when noise is either accentuated or suppressed.
+* :code:`filter_type` selects the Fourier filter shape and affects the
+  resolution/noise balance.
+
+* :code:`filter_freq_cutoff` is a positive multiplier for the filter response,
+  with a default of 1.0. For a fixed filter and geometry, changing this value
+  scales reconstructed intensities while leaving the filter's frequency shape
+  unchanged. Keep it fixed when comparing quantitative reconstruction values.
 
 .. list-table::
 

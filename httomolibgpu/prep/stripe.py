@@ -94,7 +94,7 @@ def remove_stripe_based_sorting(
 
     Parameters
     ----------
-    data : ndarray
+    data : cupy.ndarray or numpy.ndarray
         3D tomographic data as a CuPy or NumPy array.
     size : int, optional
         Window size of the median filter. When None, size is estimated based on the input data size
@@ -103,7 +103,7 @@ def remove_stripe_based_sorting(
 
     Returns
     -------
-    ndarray
+    cupy.ndarray or numpy.ndarray
         Corrected 3D tomographic data as a CuPy or NumPy array.
 
     """
@@ -158,7 +158,7 @@ def remove_stripe_ti(
 
     Parameters
     ----------
-    data : ndarray
+    data : cupy.ndarray or numpy.ndarray
         3D stack of projections as a CuPy array.
     beta : float, int
         filter parameter, lower values increase the filter strength.
@@ -166,7 +166,7 @@ def remove_stripe_ti(
 
     Returns
     -------
-    ndarray
+    cupy.ndarray or numpy.ndarray
         3D array of de-striped projections.
     """
     cupywrapper.require_gpu("remove_stripe_ti")
@@ -678,7 +678,7 @@ def remove_stripe_fw(
 
     Parameters
     ----------
-    data : ndarray
+    data : cp.ndarray
         3D tomographic data as a CuPy array.
     sigma : float, int
         Damping parameter in Fourier space.
@@ -686,12 +686,12 @@ def remove_stripe_fw(
         Type of the wavelet filter: select from 'db5', 'db7', 'haar', 'sym5', 'sym16' 'bior4.4'. See more in PyWavelets documentation.
     level : int, optional
         Number of discrete wavelet transform levels.
-    calc_peak_gpu_mem: bool:
+    calc_peak_gpu_mem: bool
         Parameter to support memory estimation in HTTomo. Irrelevant to the method itself and can be ignored by user.
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Stripe-corrected 3D tomographic data as a CuPy array.
     """
     cupywrapper.require_gpu("remove_stripe_fw")
@@ -850,23 +850,23 @@ def remove_all_stripe(
 
     Parameters
     ----------
-    data : ndarray
+    data : cp.ndarray
         3D tomographic data as a CuPy array.
     snr  : float, int
         Ratio used to locate large stripes.
         Greater is less sensitive.
-    la_size : int,
+    la_size : int
         Window size of the median filter to remove large stripes.
-    sm_size : int,
+    sm_size : int
         Window size of the median filter to remove small-to-medium stripes.
-    dim : {1, 2},
+    dim : {1, 2}
         Dimension of the window.
-    normalize : bool,
+    normalize : bool
         Controls whether to normalize while removing large stripes
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Corrected 3D tomographic data as a CuPy or NumPy array.
 
     """

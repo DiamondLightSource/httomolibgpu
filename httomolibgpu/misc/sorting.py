@@ -32,8 +32,29 @@ cp = cupywrapper.cp
 def argsort_with_reverse(
     data: cp.ndarray, axis: int = -1
 ) -> Tuple[cp.ndarray, cp.ndarray]:
-    """
-    Compute sorting indices for an 1D or 2D array, and efficiently compute the indices to revert the sort.
+    """Compute sorting indices and their inverse permutation.
+
+    Parameters
+    ----------
+    data : cupy.ndarray or numpy.ndarray
+        One- or two-dimensional array on the selected backend: CuPy with
+        CUDA, or NumPy with the CPU fallback. The input is unchanged.
+    axis : int, optional
+        Axis to sort, default -1 (the last axis).
+
+    Returns
+    -------
+    sort_indices : cupy.ndarray or numpy.ndarray
+        Integer indices with the input shape, on the selected backend. Apply
+        with take_along_axis along axis to sort the data.
+    reverse_sort_indices : cupy.ndarray or numpy.ndarray
+        Integer indices with the input shape, on the selected backend. Applying
+        these to the sorted array along the same axis restores the original order.
+
+    Raises
+    ------
+    ValueError
+        If data is not one- or two-dimensional, or axis is invalid.
     """
     dim = len(data.shape)
     if 1 <= dim <= 2:

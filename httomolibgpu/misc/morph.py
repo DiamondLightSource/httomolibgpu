@@ -73,9 +73,9 @@ def sino_360_to_180(
     ----------
     data : cp.ndarray
         Input 3D data.
-    overlap : float,int
+    overlap : float or int
         Overlapping number of pixels. Floats will be converted to integers.
-    side : string
+    side : str
         'left' if rotation center is close to the left of the
         field-of-view, 'right' otherwise.
     Returns
@@ -193,12 +193,14 @@ def data_resampler(
         "nearest", "slinear", "cubic", "quintic" and "pchip".
 
     Raises
-    ----------
-        ValueError: When data is not 3D
+    ------
+    ValueError
+        If data is not 3D.
 
     Returns
     -------
-        cp.ndarray: Up/Down-scaled 3D cupy array
+    cp.ndarray
+        Resampled 3D array, with the selected axis length unchanged.
     """
     cupywrapper.require_gpu("data_resampler")
 
@@ -334,12 +336,14 @@ def average_projection_frames(
         to average every (defined by the provided factor) consecutive projections into one effective projection.
 
     Raises
-    ----------
-        ValueError: When data is not 3D
+    ------
+    ValueError
+        If data is not 3D.
 
     Returns
     -------
-        cp.ndarray: 3D cupy array with averaged projection data
+    cp.ndarray
+        Projection stack with consecutive angular frames averaged in groups.
     """
 
     ### Data and parameters checks ###

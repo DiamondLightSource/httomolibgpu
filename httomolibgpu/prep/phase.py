@@ -82,26 +82,43 @@ def paganin_filter(
     Parameters
     ----------
     data : cp.ndarray
-        3D array of f/d corrected tomographic projections.
-    pixel_size : float,int
+        Dark/flat corrected transmission, before the negative logarithm,
+        in (angles, detector rows, detector columns) order.
+    pixel_size : float or int
         Detector pixel size (resolution) in micron units.
-    distance : float,int
+    distance : float or int
         Propagation distance of the wavefront from sample to detector in metre units.
-    energy : float,int
+    energy : float or int
         Beam energy in keV.
-    ratio_delta_beta : float,int
+    ratio_delta_beta : float or int
         The ratio of delta/beta, where delta is the phase shift and real part of the complex material refractive index and beta is the absorption.
     calculate_padding_value_method: str
-        Method to calculate the padded size of the input data. Accepted values are 'next_power_of_2', 'next_fast_length' and 'use_pad_x_y`.
-    pad_x_y list | None:
-        Padding values in pixels horizontally and vertically. Must be None, unless `calculate_padding_value_method` is 'use_pad_x_y'.
+        Method to calculate the padded size of the input data. Accepted values
+        are 'next_power_of_2', 'next_fast_length' and 'use_pad_x_y'.
+    pad_x_y : list of int, optional
+        Padding values in pixels horizontally and vertically. Must be None,
+        unless calculate_padding_value_method is 'use_pad_x_y'.
     calc_peak_gpu_mem: bool
         Parameter to support memory estimation in HTTomo. Irrelevant to the method itself and can be ignored by user.
 
     Returns
     -------
     cp.ndarray
-        The 3D array of Paganin phase-filtered projection images.
+        Float32 phase-retrieved attenuation projections with the input shape.
+        Values are dimensionless and already include the negative logarithm.
+
+    Notes
+    -----
+    The returned projection p is the negative logarithm of the filtered,
+    normalised transmission. Pass it directly to a transmission reconstruction
+    method without applying minus_log again.
+
+    For a homogeneous material, projected thickness is p divided by the
+    material's linear attenuation coefficient at the beam energy. This
+    conversion is not performed by the function. The delta/beta ratio alone
+    does not determine that attenuation coefficient; independent material
+    information is required. See :ref:`phase_contrast_module` for the equations
+    and units.
     """
     cupywrapper.require_gpu("paganin_filter")
     ### Data and parameters checks ###

@@ -306,7 +306,7 @@ def total_variation_PD(
         True: isotropic TV; False: anisotropic TV.
     nonnegativity : bool
         Project image values to >= 0, including at zero strength.
-    lipschitz_const : float,int
+    lipschitz_const : float or int
         Positive squared gradient-operator bound; minimum 4 * spatial_ndim.
     gpu_id : int
         CUDA device index; input must reside on this device.

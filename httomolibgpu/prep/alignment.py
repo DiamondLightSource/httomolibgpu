@@ -78,22 +78,22 @@ def distortion_correction_proj_discorpy(
     data : cp.ndarray
         3D array.
 
-    metadata_path : Optional, str
+    metadata_path : str, optional
         The path to the file containing the distortion coefficients for the data. When the file is provided the center values are ignored.
 
-    xcenter : Optional, float
+    xcenter : float, optional
         Center of distortion in x-direction. From the left of the image.
 
-    ycenter : Optional, float
+    ycenter : float, optional
         Center of distortion in y-direction. From the top of the image.
 
-    list_fact : Optional, list
+    list_fact : list, optional
         Polynomial coefficients of the backward model.
 
-    shift_xy: List[int]
+    shift_xy : list of int
          Centers of distortion in x (from the left of the image) and y directions (from the top of the image).
 
-    step_xy: List[int]
+    step_xy : list of int
          Steps in x and y directions respectively. They need to be not larger than one.
 
     order : int, optional

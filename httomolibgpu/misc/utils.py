@@ -55,10 +55,10 @@ def data_checker(
     infsnans_correct: bool
         Perform correction of NaNs and Infs if they are present in the data.
     zeros_warning: bool
-        Count the number of zeros in the data and produce a warning if more half of the data are zeros.
+        Currently unused; the zero-content check is disabled.
     verbosity : bool
         Print the warnings.
-    data_to_method_name : str, optional.
+    data_to_method_name : str, optional
         Method's name the output of which is tested. This is tailored for printing purposes when the method runs in HTTomo.
 
     Returns

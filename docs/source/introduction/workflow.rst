@@ -33,6 +33,9 @@ Array layout and units
    * - Paganin parameters
      - Pixel size in micrometres, distance in metres, energy in keV
      - The input is corrected transmission, before the negative logarithm.
+   * - Paganin output
+     - Dimensionless attenuation projections
+     - Includes the negative logarithm. Optional conversion to material thickness requires a known attenuation coefficient; see :ref:`phase_contrast_module`.
 
 ``FBP2d_astra`` takes NumPy projections and returns a NumPy volume. The 3D
 reconstruction wrappers take CuPy projections and return CuPy volumes. Their

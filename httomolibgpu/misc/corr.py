@@ -68,7 +68,7 @@ def median_filter(
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Median filtered 3D CuPy array either float32 or uint16 data type.
 
     Raises
@@ -132,7 +132,7 @@ def remove_outlier(
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Dezingered filtered 3D CuPy array either float32 or uint16 data type.
 
     Raises

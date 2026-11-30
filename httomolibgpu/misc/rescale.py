@@ -62,7 +62,7 @@ def rescale_to_int(
     perc_range_max: float, int
         The upper cutoff point in the input data, in percent of the data range (defaults to 100).
         The upper bound is computed as min + perc_range_max/100*(max-min)
-    bits: Literal[8, 16, 32],
+    bits : {8, 16, 32}
         The number of bits in the output integer range (defaults to 8).
         Allowed values are:
         - 8 -> uint8
