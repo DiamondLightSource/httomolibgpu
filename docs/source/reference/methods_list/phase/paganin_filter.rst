@@ -52,6 +52,13 @@ Validation
 applies phase retrieval to the biological sample in I12 dataset 6 and compares
 five reconstructed slices with and without filtering.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``, containing dark/flat-corrected transmission.
+* **Output:** A new ``float32`` CuPy array with the input shape, including the negative logarithm. Memory-estimation mode instead returns an estimated peak byte count.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

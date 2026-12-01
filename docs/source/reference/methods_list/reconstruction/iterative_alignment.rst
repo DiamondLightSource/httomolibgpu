@@ -77,18 +77,39 @@ is the number of completed alignment cycles; array-valued diagnostics use NumPy.
        including the starting geometry; the final entry equals ``shifts``.
    * - ``convergence``
      - ``(cycles,)`` RMS applied shift update in pixels.
+   * - ``estimated_convergence``
+     - ``(cycles,)`` RMS reference-fixed correction before damping/limiting,
+       in detector pixels; this history is used for stopping.
    * - ``residuals``
      - ``(cycles + 1,)`` relative L2 projection errors before each registration
        and after the final reconstruction.
    * - ``valid_views``
      - ``(cycles, views)`` boolean usable-registration flags.
    * - ``converged``
-     - True when all views are usable and the RMS update is at most tolerance.
+     - True after consecutive small estimated corrections and stable residuals,
+       with all views usable and final-reconstruction verification passed.
    * - ``geometry``
      - Final ToMoBAR ``Parallel3DGeometry``, including CoR and detector shifts;
        angles follow the wrapper's negated-angle convention.
 
-A small update does not guarantee absolute alignment accuracy. Resources are
+Use ``registration_sigma=1.0`` for fixed Gaussian smoothing of both registration
+images, or a schedule such as ``registration_sigma=[2.0] * 5 + [1.0] * 5 + [0.0]``
+for coarse-to-fine filtering. Widths are in detector pixels; the last entry is held
+for subsequent cycles, and the sequence length must not exceed ``iterations``.
+The default 0 disables filtering. Filtering precedes centring/tapering and affects
+registration only, with both CPU and GPU backends; measured reconstruction data
+are unchanged. Low-pass projection matching is discussed by
+`Sanders (2018) <https://arxiv.org/abs/1803.04495>`_.
+
+Stopping uses reference-fixed estimated corrections before relaxation or limiting,
+so reducing the applied step cannot manufacture convergence. All views must be
+usable, the final scheduled width must have been reached, and the estimated RMS
+correction must be at most ``tolerance`` for ``convergence_patience`` consecutive
+stable cycles (default 3). Residual stability requires
+``abs(new - old) <= residual_tolerance * max(abs(old), 1e-12)``
+(default ``residual_tolerance=1e-3``). The first cycle cannot establish stability;
+a failing cycle resets the count. Verification after the final reconstruction
+can revoke convergence. A small correction does not guarantee absolute accuracy. Resources are
 closed before return; no live ToMoBAR solver state is retained.
 
 ``solver_options`` supplies native inner-solver controls, with nonnegativity
@@ -114,6 +135,13 @@ file is test-suite source, not a standalone notebook.
 There is currently no saved validation notebook for this method. Browse the
 :doc:`reconstruction validation collection <../../../validation/reconstruction/index>`
 for the available notebook-based examples.
+
+Inputs and outputs
+------------------
+
+* **Input:** Finite CuPy projections in 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``, and one-dimensional NumPy angles in radians. Optional initial volumes may be NumPy or CuPy.
+* **Output:** A new C-contiguous ``float32`` CuPy volume ``(Y, detector row, X)`` and NumPy shifts ``(views, 2)``. Diagnostics are returned as a third item when requested.
+* **Input changes:** Input projections and supplied initial arrays are unchanged.
 
 API reference
 -------------

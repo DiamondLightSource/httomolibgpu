@@ -35,6 +35,7 @@ _LAZY_EXPORTS = {
     "CGLS3d_tomobar": "httomolibgpu.recon.algorithm",
     "FISTA3d_tomobar": "httomolibgpu.recon.algorithm",
     "ADMM3d_tomobar": "httomolibgpu.recon.algorithm",
+    "OSEM3d_tomobar": "httomolibgpu.recon.algorithm",
     "iterative_alignment": "httomolibgpu.recon.algorithm",
     "find_center_vo": "httomolibgpu.recon.rotation",
     "find_center_360": "httomolibgpu.recon.rotation",

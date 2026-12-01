@@ -23,6 +23,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/recon/rotation.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** A 2D floating-point NumPy image. Convert CuPy images to the host explicitly.
+* **Output:** A Python floating-point image-quality score.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

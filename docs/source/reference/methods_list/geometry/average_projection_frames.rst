@@ -40,6 +40,13 @@ Kak and Slaney, `Principles of Computerized Tomographic Imaging
 <https://www.slaney.org/pct/>`_ (author-hosted text). The numerical
 controls specific to this function are defined in the API above.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy with CUDA, or NumPy with the CPU fallback; see :doc:`array conventions <../../../introduction/workflow>`. Input: 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``.
+* **Output:** Same backend and dtype, with adjacent views averaged. An incomplete final group is retained; integer outputs truncate fractional means.
+* **Input changes:** Input values are unchanged. A factor of one returns the original array; larger factors return a new array.
+
 API reference
 -------------
 

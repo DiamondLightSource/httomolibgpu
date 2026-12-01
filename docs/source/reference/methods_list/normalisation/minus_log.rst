@@ -31,6 +31,13 @@ Kak and Slaney, `Principles of Computerized Tomographic Imaging
 <https://www.slaney.org/pct/>`_ (author-hosted text). The numerical
 controls specific to this function are defined in the API above.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy with CUDA, or NumPy with the CPU fallback; see :doc:`array conventions <../../../introduction/workflow>`. Input: a floating-point transmission array; positive finite values keep the logarithm finite.
+* **Output:** A new floating-point array of the same shape on the selected backend. ``float32`` transmission produces ``float32`` output.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

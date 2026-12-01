@@ -29,6 +29,13 @@ See :doc:`the saved validation notebook <../../../validation/rotation/center_pc>
 The I12 opposing-projection case, with the exact detector-row crop and centre/dtype assertions.
 
 
+Inputs and outputs
+------------------
+
+* **Input:** Two opposing 2D CuPy projections, ``float32`` or ``uint16``, with matching detector dimensions.
+* **Output:** A scalar rotation-centre coordinate in detector pixels.
+* **Input changes:** The input is checked for NaNs and infinities, which may be replaced by zero in place. Pass copies to preserve invalid original values.
+
 API reference
 -------------
 

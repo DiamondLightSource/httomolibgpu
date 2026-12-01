@@ -70,6 +70,13 @@ Kak and Slaney, `Principles of Computerized Tomographic Imaging
 <https://www.slaney.org/pct/>`_ (author-hosted text). The numerical
 controls specific to this function are defined in the API above.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy projections in 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``. Flats and darks may each be a 2D detector image or a 3D frame stack of either dtype. Their detector sizes must match the projections.
+* **Output:** A new ``float32`` CuPy transmission array with the projection shape. Calibration stacks are averaged over frames.
+* **Input changes:** Projections, flats and darks are unchanged.
+
 API reference
 -------------
 

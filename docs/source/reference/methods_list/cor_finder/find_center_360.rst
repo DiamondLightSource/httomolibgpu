@@ -54,6 +54,13 @@ Three full-turn scans with the original integer centre, integer overlap and side
    validation notebook preserves and explains this return-value convention.
 
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``.
+* **Output:** A tuple containing input detector width, estimated overlap, overlap side and overlap position. The first item is not an independent centre estimate.
+* **Input changes:** The input is checked for NaNs and infinities, which may be replaced by zero in place. Pass copies to preserve invalid original values.
+
 API reference
 -------------
 

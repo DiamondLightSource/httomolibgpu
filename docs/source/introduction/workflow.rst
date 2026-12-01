@@ -19,8 +19,8 @@ Array layout and units
      - ``(angles, detector rows, detector columns)``
      - Most GPU methods accept CuPy arrays; check each function's dtype requirements.
    * - Flats and darks
-     - ``(calibration frames, detector rows, detector columns)``
-     - Their frame counts may differ from the projection count.
+     - ``(rows, columns)`` or ``(calibration frames, rows, columns)``
+     - A 2D image is one calibration frame. Detector dimensions must match the projections; frame counts may differ.
    * - Reconstruction angles
      - One-dimensional NumPy array in radians
      - One angle per projection; convert degree metadata with ``numpy.deg2rad``.
@@ -41,6 +41,31 @@ Array layout and units
 reconstruction wrappers take CuPy projections and return CuPy volumes. Their
 input must reside on the CUDA device selected by ``gpu_id``. Utility and
 centre-finding functions have their own return types; follow the API reference.
+
+Array backends and input changes
+--------------------------------
+
+Each method guide has an **Inputs and outputs** section stating the array type,
+layout, dtype, result and whether the input can change. GPU algorithms require
+CuPy arrays and an accessible CUDA device, except ``FBP2d_astra`` which accepts
+NumPy projections but still reconstructs on the GPU. Projection angles are
+NumPy arrays in radians.
+
+A small set of utilities uses the shared array backend: ``minus_log``,
+``average_projection_frames``, ``sino_360_to_180``,
+``seam_blend_stitched_data`` and ``argsort_with_reverse``. The backend is selected
+when the library is imported: CuPy when CUDA is available, NumPy otherwise.
+These utilities do not choose a backend independently for each input. Use CuPy
+arrays with the CUDA backend and NumPy arrays with the CPU fallback. Outputs
+use that same backend. Convert explicitly with ``cupy.asarray`` or
+``cupy.asnumpy`` when moving between host and device.
+
+Some methods return new arrays; others change the supplied array. In particular,
+``data_checker``, distortion correction and several stripe-removal methods can
+modify inputs. Centre finding can replace NaNs and infinities while checking
+its input. Pass ``data.copy()`` when the original values must be preserved.
+Sliced arrays share storage with their parent, so an in-place method can change
+the selected elements of that parent as well.
 
 Choose the data domain before reconstruction
 --------------------------------------------

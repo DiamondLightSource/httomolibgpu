@@ -64,7 +64,8 @@ def data_checker(
     Returns
     -------
     cp.ndarray
-        Returns corrected CuPy array.
+        Returns the supplied CuPy array, corrected in place. Sliced and
+        transposed views modify only their selected elements.
     """
     if data.dtype not in ["uint16", "float32"]:
         raise ValueError(
@@ -113,7 +114,9 @@ def __naninfs_check(
     else:
         dz, dy, dx = data.shape
 
-    present_nans_infs = cp.zeros(shape=(1)).astype(cp.uint8)
+    # Match the CUDA int* flag and use contiguous storage for the raw kernel.
+    present_nans_infs = cp.zeros(1, dtype=cp.int32)
+    working_data = cp.ascontiguousarray(data)
 
     block_x = 128
     # setting grid/block parameters
@@ -122,7 +125,7 @@ def __naninfs_check(
     grid_y = dy
     grid_z = dz
     grid_dims = (grid_x, grid_y, grid_z)
-    params = (data, dz, dy, dx, present_nans_infs)
+    params = (working_data, dz, dy, dx, present_nans_infs)
 
     kernel_name = "remove_nan_inf_{0}".format(
         "float" if input_type == "float32" else "unsigned_short"
@@ -131,6 +134,9 @@ def __naninfs_check(
     module = load_cuda_module("remove_nan_inf")
     remove_nan_inf_kernel = module.get_function(kernel_name)
     remove_nan_inf_kernel(grid_dims, block_dims, params)
+
+    if working_data is not data:
+        data[...] = working_data
 
     if present_nans_infs[0].get() == 1:
         present_nans_infs_b = True

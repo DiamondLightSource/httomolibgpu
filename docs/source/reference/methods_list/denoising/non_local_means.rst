@@ -126,6 +126,13 @@ Papers and further reading
 
 * `A non-local algorithm for image denoising <https://doi.org/10.1109/CVPR.2005.38>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** A ``float32`` CuPy image ``(Y, X)`` or volume ``(Z, Y, X)``.
+* **Output:** A new C-contiguous ``float32`` CuPy array with the input shape, on the input device.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

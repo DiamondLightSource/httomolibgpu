@@ -23,6 +23,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/recon/rotation.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** A numeric NumPy array.
+* **Output:** A new NumPy ``uint16`` array with the input shape, scaled using its minimum and maximum.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

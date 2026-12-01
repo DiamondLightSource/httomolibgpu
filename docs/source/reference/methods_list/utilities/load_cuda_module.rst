@@ -16,6 +16,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/cuda_kernels/__init__.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** A packaged kernel filename stem and optional compilation settings; CUDA is required.
+* **Output:** A CuPy ``RawModule`` for obtaining CUDA functions.
+* **Input changes:** No input arrays are accepted or modified.
+
 API reference
 -------------
 

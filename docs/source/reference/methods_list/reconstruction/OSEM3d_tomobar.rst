@@ -35,6 +35,13 @@ Papers and further reading
 * `Accelerated image reconstruction using ordered subsets of projection data <https://doi.org/10.1109/42.363108>`_.
 * `CCPi-Regularisation toolkit for computed tomographic image reconstruction with proximal splitting algorithms <https://doi.org/10.1016/j.softx.2019.04.003>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy projections in 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``, plus a one-dimensional NumPy angle array in radians. All reconstruction methods require CUDA, including the NumPy-input FBP2D wrapper.
+* **Output:** A new C-contiguous ``float32`` CuPy volume in ``(Y, detector row, X)`` order. Output width and height follow ``recon_size`` and the method-specific sizing rules.
+* **Input changes:** The wrappers return a separate volume without in-place preprocessing of the supplied projections.
+
 API reference
 -------------
 

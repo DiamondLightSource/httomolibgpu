@@ -91,6 +91,13 @@ Papers and further reading
 
 * `Total generalized variation <https://doi.org/10.1137/090769521>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** A ``float32`` CuPy volume ``(Z, Y, X)``. Represent a 2D image as ``(1, Y, X)`` and use the configured CUDA device.
+* **Output:** A new ``float32`` CuPy volume with the input shape. Half-precision options affect internal work arrays rather than output dtype.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

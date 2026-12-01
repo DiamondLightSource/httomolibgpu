@@ -78,6 +78,13 @@ See :doc:`the saved validation notebook <../../../validation/rotation/center_360
 Worked overlap estimates and stitched sinograms for I12 and I13 full-turn datasets. Numerical checks validate centre/overlap estimation; the stitching plots provide additional interpretation.
 
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy with CUDA, or NumPy with the CPU fallback; see :doc:`array conventions <../../../introduction/workflow>`. Input: 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``.
+* **Output:** A new array on the selected backend with the input dtype. The number of views is halved (an unmatched final view is discarded); detector width depends on overlap and padding.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

@@ -43,6 +43,13 @@ Validation
 :doc:`I12 parameter comparisons <../../../validation/preprocessing/stripe_removal>` retains the original
 Zenodo regression parameters and numerical checks.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy 3D ``(angles, detector rows, detector columns)``, ``float32``.
+* **Output:** A new C-contiguous ``float32`` CuPy array with the input shape. Memory-estimation mode instead returns an estimated peak byte count.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

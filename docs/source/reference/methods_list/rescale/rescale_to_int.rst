@@ -21,7 +21,7 @@ clipping of the data and therefore the loss of the information.
 
 **What are the adjustable parameters:**
 
-* :code:`bits` defines the number of bits in the resulting data. The input can be any data type and will be rescaled into unsigned integer of 8, 16 or 32 bit type.
+* :code:`bits` defines the number of bits in the resulting data. The input must be a ``float32`` CuPy array. The output is a new ``uint8``, ``uint16`` or ``uint32`` CuPy array.
 
 * :code:`perc_range_min` defines the lower cutoff point in the input data, in percent of the data range (defaults to 0). The lower bound is computed as :math:`\frac{\mathrm{perc\_range\_min} * (\max-\min)}{100} + \min`. Note that :math:`\max` and :math:`\min` values will be automatically estimated from the input data, unless they are provided with the :code:`glob_stats` optional parameter.
 
@@ -58,6 +58,13 @@ values before the illustrated range cutoffs are applied. See
       - .. figure:: ../../../_static/auto_images_methods/rescale_to_int_histo_30_to_70.png
 
            Histogram after a stronger cutoff. Endpoint accumulation shows where clipping has discarded intensity differences.
+
+Inputs and outputs
+------------------
+
+* **Input:** A ``float32`` CuPy array. NaNs and infinities are treated as zero for local statistics and scaling.
+* **Output:** A new CuPy array with the input shape and dtype ``uint8``, ``uint16`` or ``uint32``, according to ``bits``.
+* **Input changes:** Input values are unchanged. Global min/max bounds, when supplied, must be finite and ordered.
 
 API reference
 -------------

@@ -259,7 +259,7 @@ def test_reconstruct_FISTA3d_tomobar_pd_tv(data, flats, darks, ensure_clean_memo
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
     assert_allclose(np.mean(recon_data), 0.0018348347, rtol=1e-07, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.23485887, rtol=1e-04)
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.234735, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -287,8 +287,8 @@ def test_reconstruct_FISTA3d_tomobar_pd_tv_detpad_true(
     )
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.mean(recon_data), 0.00183313, rtol=1e-07, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.23464072, rtol=1e-04)
+    assert_allclose(np.mean(recon_data), 0.0018352956, rtol=1e-07, atol=1e-6)
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.23491786, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -339,8 +339,9 @@ def test_reconstruct_ADMM3d_tomobar_pd_tv(data, flats, darks, ensure_clean_memor
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.min(recon_data), -7.5129734e-05, rtol=1e-06, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.23559943, rtol=1e-04)
+    # Native ADMM enforces nonnegativity on the returned proximal image.
+    assert np.min(recon_data) >= 0
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.33642209, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -366,8 +367,8 @@ def test_reconstruct_ADMM3d_warm_tomobar_pd_tv(data, flats, darks, ensure_clean_
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.min(recon_data), -0.024014484, rtol=1e-07, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.22771806, rtol=1e-04)
+    assert_allclose(np.min(recon_data), -0.027834935, rtol=1e-07, atol=1e-6)
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.23267432, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -395,8 +396,8 @@ def test_reconstruct_ADMM3d_warm2_tomobar_pd_tv(
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.mean(recon_data), 0.001847589, rtol=1e-07, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.236588, rtol=1e-04)
+    assert_allclose(np.mean(recon_data), 0.0021942020, rtol=1e-07, atol=1e-6)
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.28085786, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -425,8 +426,8 @@ def test_reconstruct_ADMM3d_tomobar_pd_tv_detpad_true(
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.min(recon_data), -8.2713435e-05, rtol=1e-06, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.235260687, rtol=1e-04)
+    assert np.min(recon_data) >= 0
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.35898855, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -455,8 +456,8 @@ def test_reconstruct_ADMM3d_warm_tomobar_pd_tv_detpad_true(
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.min(recon_data), -0.024650197, rtol=1e-07, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.08829363, rtol=1e-04)
+    assert_allclose(np.min(recon_data), -0.017627906, rtol=1e-07, atol=1e-6)
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.089825891, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -480,8 +481,8 @@ def test_reconstruct_ADMM3d_tomobar_rof_tv(data, flats, darks, ensure_clean_memo
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.mean(recon_data), 0.0017946999, rtol=1e-07, atol=1e-6)
-    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.22972171, rtol=1e-04)
+    assert_allclose(np.mean(recon_data), 0.0024458694, rtol=1e-07, atol=1e-6)
+    assert_allclose(np.mean(recon_data, axis=(0, 2)).sum(), 0.31307131, rtol=1e-04)
     assert recon_data.dtype == np.float32
 
 
@@ -506,12 +507,15 @@ def test_reconstruct_OSEM3d_tomobar_XRF_dataset(
 
     assert recon_data.flags.c_contiguous
     recon_data = cp.asnumpy(recon_data)
-    assert_allclose(np.min(recon_data), -5.1245663e-16, rtol=1e-04)
-    assert_allclose(np.max(recon_data), 71016.34, rtol=1e-04)
+    assert np.isfinite(recon_data).all()
+    assert np.min(recon_data) >= 0
+    assert recon_data.dtype == np.float32
+    assert recon_data.shape == (detX, detY, detX)
+    assert_allclose(np.max(recon_data), 2219.8235, rtol=1e-04)
 
 
 @pytest.mark.perf
-def test_FBP3d_tomobar_performance(ensure_clean_memory):
+def test_FBP3d_tomobar_performance(ensure_clean_memory, record_property):
     dev = cp.cuda.Device()
     data_host = np.random.random_sample(size=(1801, 5, 2560)).astype(np.float32) * 2.0
     data = cp.asarray(data_host, dtype=np.float32)
@@ -532,4 +536,5 @@ def test_FBP3d_tomobar_performance(ensure_clean_memory):
     dev.synchronize()
     duration_ms = float(time.perf_counter_ns() - start) * 1e-6 / 10
 
-    assert "performance in ms" == duration_ms
+    assert np.isfinite(duration_ms) and duration_ms > 0
+    record_property("duration_ms", duration_ms)

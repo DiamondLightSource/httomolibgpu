@@ -20,8 +20,8 @@ limitations, and records the software environment used for execution.
 Running the validation
 ----------------------
 
-From the repository root, install the notebook dependencies. For reconstruction
-cases, also download the Zenodo datasets into the local ``Zenodo`` directory::
+From the repository root, install the notebook dependencies. For experimental-data
+notebooks, also download the Zenodo datasets into the local ``Zenodo`` directory::
 
     python -m pip install -e '.[validation]'
     python .scripts/download_zenodo.py Zenodo
@@ -31,13 +31,15 @@ compiled phantom generator (``conda install httomo::tomophantom``).
 
 An existing archive can be used by setting ``HTTOMOLIBGPU_DATA_DIR`` to its
 directory. A compatible NVIDIA GPU and reconstruction dependencies are required
-for execution. Run the notebook through pytest and save its outputs::
+for execution. Run the notebooks through pytest and save their outputs::
 
     python -m pytest --nbmake --nbmake-timeout=1800 --overwrite docs/source/validation
 
 The documentation build renders the saved notebook outputs without executing
 GPU computations. Re-execute the notebook before building to update its figures
-and metrics. GPU test workflows also save the executed notebook as an artifact.
+and metrics. Commit and push the updated notebooks so their figures appear in
+GitHub builds. The documentation CI job renders saved results; it does not run
+the numerical validation notebooks. Run the command above in your GPU environment.
 
 Interpreting the results
 ------------------------

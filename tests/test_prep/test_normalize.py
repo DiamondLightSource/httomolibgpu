@@ -200,3 +200,42 @@ def test_dark_flat_field_performance(ensure_clean_memory):
     duration_ms = float(end - start) * 1e-6 / 10
 
     assert "performance in ms" == duration_ms
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.uint16])
+@pytest.mark.parametrize("flat_stack", [False, True], ids=["2d-flats", "3d-flats"])
+@pytest.mark.parametrize("dark_stack", [False, True], ids=["2d-darks", "3d-darks"])
+def test_calibration_images_keep_their_detector_rows(
+    dtype, flat_stack, dark_stack, ensure_clean_memory
+):
+    flat_image = cp.asarray([[22, 22, 22], [42, 42, 42]], dtype=dtype)
+    dark_image = cp.asarray([[2, 2, 2], [6, 6, 6]], dtype=dtype)
+    # Different calibration frames average back to the single-image reference.
+    flats = cp.stack([flat_image - 2, flat_image + 2]) if flat_stack else flat_image
+    darks = cp.stack([dark_image - 2, dark_image + 2]) if dark_stack else dark_image
+    data = cp.asarray([[[12, 12, 12], [24, 24, 24]]] * 2, dtype=dtype)
+    originals = [array.get().copy() for array in (data, flats, darks)]
+
+    result = dark_flat_field_correction(data, flats, darks)
+
+    assert_allclose(result.get(), 0.5)
+    assert result.shape == data.shape
+    assert result.dtype == cp.float32
+    for array, original in zip((data, flats, darks), originals):
+        np.testing.assert_array_equal(array.get(), original)
+
+
+@pytest.mark.parametrize("name", ["flats", "darks"])
+@pytest.mark.parametrize("shape", [(2, 1), (1, 1, 3), (0, 2, 3), (0, 3)])
+def test_calibration_requires_nonempty_matching_detector_images(
+    name, shape, ensure_clean_memory
+):
+    data = cp.ones((2, 2, 3), dtype=cp.float32)
+    calibration = {
+        "flats": cp.ones((2, 3), dtype=cp.float32),
+        "darks": cp.zeros((2, 3), dtype=cp.float32),
+    }
+    calibration[name] = cp.ones(shape, dtype=cp.float32)
+
+    with pytest.raises(ValueError, match=name):
+        dark_flat_field_correction(data, **calibration)

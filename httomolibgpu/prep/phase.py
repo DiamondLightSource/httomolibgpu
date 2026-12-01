@@ -85,13 +85,13 @@ def paganin_filter(
         Dark/flat corrected transmission, before the negative logarithm,
         in (angles, detector rows, detector columns) order.
     pixel_size : float or int
-        Detector pixel size (resolution) in micron units.
+        Positive finite detector pixel size (resolution) in micron units.
     distance : float or int
-        Propagation distance of the wavefront from sample to detector in metre units.
+        Non-negative finite propagation distance from sample to detector in metres.
     energy : float or int
-        Beam energy in keV.
+        Positive finite beam energy in keV.
     ratio_delta_beta : float or int
-        The ratio of delta/beta, where delta is the phase shift and real part of the complex material refractive index and beta is the absorption.
+        Non-negative finite ratio of delta/beta, where delta is the phase shift and real part of the complex material refractive index and beta is the absorption.
     calculate_padding_value_method: str
         Method to calculate the padded size of the input data. Accepted values
         are 'next_power_of_2', 'next_fast_length' and 'use_pad_x_y'.
@@ -136,6 +136,13 @@ def paganin_filter(
         ["next_power_of_2", "next_fast_length", "use_pad_x_y"],
         methods_name,
     )
+    for name, value in (("pixel_size", pixel_size), ("energy", energy)):
+        if not np.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be positive and finite")
+    for name, value in (("distance", distance), ("ratio_delta_beta", ratio_delta_beta)):
+        if not np.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be non-negative and finite")
+
     __check_variable_type(pad_x_y, [list, type(None)], "pad_x_y", [], methods_name)
     __check_variable_type(
         calc_peak_gpu_mem, [bool], "calc_peak_gpu_mem", [], methods_name

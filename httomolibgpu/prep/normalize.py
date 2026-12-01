@@ -64,9 +64,13 @@ def dark_flat_field_correction(
     data : cp.ndarray
         Projection data as a CuPy array.
     flats : cp.ndarray
-        3D flat field data as a CuPy array.
+        A single flat image (rows, columns) or a stack (frames, rows, columns)
+        as a CuPy array. Stacks are averaged over frames. Detector dimensions
+        must match the projection data.
     darks : cp.ndarray
-        3D dark field data as a CuPy array.
+        A single dark image (rows, columns) or a stack (frames, rows, columns)
+        as a CuPy array. Stacks are averaged over frames. Detector dimensions
+        must match the projection data.
     flats_multiplier: float or int
         A multiplier to apply to flats, can work as an intensity compensation constant.
     darks_multiplier: float or int
@@ -109,7 +113,7 @@ def dark_flat_field_correction(
         lower_bound, [int, float, type(None)], "lower_bound", [], methods_name
     )
 
-    _check_valid_input_flats_darks(flats, darks)
+    flats, darks = _check_valid_input_flats_darks(flats, darks, data.shape[1:])
     ###################################
 
     data_elements_num = int(np.prod(data.shape))
@@ -196,15 +200,22 @@ def minus_log(data: cp.ndarray) -> cp.ndarray:
     return -cp.log(data)
 
 
-def _check_valid_input_flats_darks(flats, darks) -> None:
-    """Helper function to check the validity of darks and flats"""
-    if flats.ndim not in (2, 3):
-        raise ValueError("Input flats must be 2D or 3D data only")
-
-    if darks.ndim not in (2, 3):
-        raise ValueError("Input darks must be 2D or 3D data only")
-
+def _check_valid_input_flats_darks(
+    flats: cp.ndarray, darks: cp.ndarray, detector_shape: tuple[int, int]
+) -> tuple[cp.ndarray, cp.ndarray]:
+    """Validate calibration images and return both as non-empty frame stacks."""
+    for name, array in (("flats", flats), ("darks", darks)):
+        if array.ndim not in (2, 3):
+            raise ValueError(f"Input {name} must be 2D or 3D data only")
+        if 0 in array.shape:
+            raise ValueError(f"Input {name} must not be empty")
+        if array.shape[-2:] != detector_shape:
+            raise ValueError(
+                f"Input {name} detector shape {array.shape[-2:]} must match "
+                f"projection detector shape {detector_shape}"
+            )
     if flats.ndim == 2:
         flats = flats[cp.newaxis, :, :]
     if darks.ndim == 2:
         darks = darks[cp.newaxis, :, :]
+    return flats, darks

@@ -40,7 +40,7 @@ def test_average_frames_requires_nonempty_3d_data(data):
         average_projection_frames(data)
 
 
-@pytest.mark.parametrize("axis", [0, 1, -1])
+@pytest.mark.parametrize("axis", [0, 1, -1, -2])
 def test_sorting_indices_can_restore_the_original_array(axis):
     data = np.array([[3, 1, 1], [0, 5, 2]], dtype=np.float32)
     original = data.copy()
@@ -58,7 +58,10 @@ def test_sorting_a_vector_handles_duplicates():
     assert_array_equal(data[indices][reverse], data)
 
 
-@pytest.mark.parametrize("shape,axis", [((2, 2, 2), -1), ((2, 2), 2)])
+@pytest.mark.parametrize(
+    "shape,axis",
+    [((2, 2, 2), -1), ((2, 2), 2), ((3,), -2), ((2, 3), -3), ((2, 3), -4)],
+)
 def test_sorting_rejects_unsupported_dimensions_or_axes(shape, axis):
     with pytest.raises(ValueError):
         argsort_with_reverse(np.zeros(shape), axis=axis)

@@ -23,6 +23,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/recon/rotation.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** A 2D NumPy or CuPy image, centre coordinates and a size percentage. Only image shape is inspected; dtype is unrestricted.
+* **Output:** Four integer slice bounds ``(x_start, x_end, y_start, y_end)``.
+* **Input changes:** No image values are changed or copied.
+
 API reference
 -------------
 

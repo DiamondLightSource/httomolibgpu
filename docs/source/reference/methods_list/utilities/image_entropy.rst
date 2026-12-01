@@ -22,6 +22,13 @@ Papers and further reading
 
 * `A mathematical theory of communication <https://doi.org/10.1002/j.1538-7305.1948.tb01338.x>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** A 2D floating-point NumPy image. Convert CuPy images to the host explicitly.
+* **Output:** A Python floating-point image-quality score.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

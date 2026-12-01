@@ -54,6 +54,20 @@ report the installation problem rather than substituting an executable mock.
 The documentation's third-party mocks in ``conf.py`` remain separate from this
 runtime policy.
 
-``tests/test_imports.py`` exercises missing CuPy/ToMoBAR and inaccessible CUDA
-devices in isolated subprocesses, as well as NumPy utilities and GPU-only errors.
-Run it from the development environment with ``python -m pytest tests/test_imports.py``.
+``tests_cpu/test_imports.py`` exercises missing CuPy/ToMoBAR and inaccessible
+CUDA devices in isolated subprocesses. Run the CPU suite in a clean Python 3.12
+environment from the repository root::
+
+    python -m pip install build twine -r tests_cpu/requirements.txt
+    python -m build
+    python -m twine check --strict dist/*
+    python -m pip install --no-deps dist/*.whl
+    python -m pytest tests_cpu -o addopts="-ra --tb=short"
+
+The CPU CI job runs these tests outside the checkout against the installed wheel.
+GPU numerical tests remain under ``tests`` and require the GPU environment.
+
+CI builds documentation with read-only repository access and saves the generated
+site as an artifact. A separate job publishes successful main-branch builds.
+PR builds do not publish. Notebook figures must be saved, committed and pushed:
+the documentation environment renders those outputs without running GPU code.

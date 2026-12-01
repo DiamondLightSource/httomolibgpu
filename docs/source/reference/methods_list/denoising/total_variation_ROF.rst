@@ -66,6 +66,13 @@ Papers and further reading
 * `Nonlinear total variation based noise removal algorithms <https://doi.org/10.1016/0167-2789(92)90242-F>`_.
 * `CCPi-Regularisation toolkit for computed tomographic image reconstruction with proximal splitting algorithms <https://doi.org/10.1016/j.softx.2019.04.003>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** A ``float32`` CuPy volume ``(Z, Y, X)``. Represent a 2D image as ``(1, Y, X)`` and use the configured CUDA device.
+* **Output:** A new ``float32`` CuPy volume with the input shape. Half-precision options affect internal work arrays rather than output dtype.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

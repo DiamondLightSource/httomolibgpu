@@ -63,7 +63,7 @@ def argsort_with_reverse(
         raise ValueError("only 1D and 2D arrays are supported")
     if axis < 0:
         axis = dim + axis
-    if axis >= dim:
+    if axis < 0 or axis >= dim:
         raise ValueError("invalid axis")
     sort_indices = cp.argsort(data, axis=axis)
     reverse_sort_indices = cp.empty_like(sort_indices)

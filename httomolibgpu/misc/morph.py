@@ -185,7 +185,9 @@ def data_resampler(
     data : cp.ndarray
         3d cupy array.
     newshape : list
-        2d list that defines the 2D slice shape of new shape data.
+        Two positive integer sizes for the resampled axes, in input axis order.
+        The first and last output samples align with the input endpoints.
+        A size of one selects the first input sample on that axis.
     axis : int, optional
         Axis along which the scaling is applied. Defaults to 1.
     interpolation : str, optional
@@ -211,6 +213,13 @@ def data_resampler(
         data, accepted_type=["float32", "uint16"], methods_name=methods_name
     )
     __check_variable_type(newshape, [list], "newshape", [], methods_name)
+    if len(newshape) != 2 or any(
+        isinstance(size, (bool, np.bool_))
+        or not isinstance(size, (int, np.integer))
+        or size <= 0
+        for size in newshape
+    ):
+        raise ValueError("newshape must contain two positive integer sizes")
     __check_variable_type(axis, [int], "axis", [0, 1, 2], methods_name)
     __check_variable_type(
         interpolation,
@@ -231,41 +240,22 @@ def data_resampler(
     N, M, Z = cp.shape(data)
 
     if axis == 0:
-        xaxis = cp.arange(M) - M / 2
-        yaxis = cp.arange(Z) - Z / 2
-        step_x = M / newshape[0]
-        step_y = Z / newshape[1]
+        xaxis = cp.arange(M, dtype=cp.float32)
+        yaxis = cp.arange(Z, dtype=cp.float32)
         scaled_data = cp.empty((N, newshape[0], newshape[1]), dtype=cp.float32)
     if axis == 1:
-        xaxis = cp.arange(N) - N / 2
-        yaxis = cp.arange(Z) - Z / 2
-        step_x = N / newshape[0]
-        step_y = Z / newshape[1]
+        xaxis = cp.arange(N, dtype=cp.float32)
+        yaxis = cp.arange(Z, dtype=cp.float32)
         scaled_data = cp.empty((newshape[0], M, newshape[1]), dtype=cp.float32)
     if axis == 2:
-        xaxis = cp.arange(N) - N / 2
-        yaxis = cp.arange(M) - M / 2
-        step_x = N / newshape[0]
-        step_y = M / newshape[1]
+        xaxis = cp.arange(N, dtype=cp.float32)
+        yaxis = cp.arange(M, dtype=cp.float32)
         scaled_data = cp.empty((newshape[0], newshape[1], Z), dtype=cp.float32)
 
     points = (xaxis, yaxis)
 
-    scale_x = 2 / step_x
-    scale_y = 2 / step_y
-
-    y1 = np.linspace(
-        -newshape[0] / scale_x,
-        newshape[0] / scale_x - step_x,
-        num=newshape[0],
-        endpoint=False,
-    ).astype(np.float32)
-    x1 = np.linspace(
-        -newshape[1] / scale_y,
-        newshape[1] / scale_y - step_y,
-        num=newshape[1],
-        endpoint=False,
-    ).astype(np.float32)
+    y1 = np.linspace(0, len(xaxis) - 1, num=newshape[0], dtype=np.float32)
+    x1 = np.linspace(0, len(yaxis) - 1, num=newshape[1], dtype=np.float32)
 
     xi_mesh = np.meshgrid(x1, y1)
     xi = np.empty((2, newshape[0], newshape[1]), dtype=np.float32)

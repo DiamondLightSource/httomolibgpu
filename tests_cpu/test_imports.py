@@ -31,7 +31,7 @@ def test_phase_correlation_import_does_not_load_tomobar_wrappers():
         import httomolibgpu
         from httomolibgpu.recon._phase_cross_correlation import phase_cross_correlation
         assert callable(phase_cross_correlation)
-        for name in ('FBP3d_tomobar', 'find_center_vo'):
+        for name in ('FBP3d_tomobar', 'OSEM3d_tomobar', 'find_center_vo'):
             assert name in dir(httomolibgpu)
             assert name in httomolibgpu.__all__
             assert name not in httomolibgpu.__dict__
@@ -50,11 +50,14 @@ def test_top_level_reconstruction_exports_are_resolved_and_cached():
         def find_center():
             pass
         algorithm.FBP3d_tomobar = reconstruction
+        algorithm.OSEM3d_tomobar = reconstruction
         rotation.find_center_vo = find_center
         sys.modules[algorithm.__name__] = algorithm
         sys.modules[rotation.__name__] = rotation
-        from httomolibgpu import FBP3d_tomobar, find_center_vo
+        from httomolibgpu import FBP3d_tomobar, OSEM3d_tomobar, find_center_vo
         assert FBP3d_tomobar is reconstruction
+        assert OSEM3d_tomobar is reconstruction
+        assert httomolibgpu.__dict__["OSEM3d_tomobar"] is reconstruction
         assert find_center_vo is find_center
         assert httomolibgpu.__dict__['FBP3d_tomobar'] is reconstruction
         try:

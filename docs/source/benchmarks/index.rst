@@ -20,10 +20,10 @@ benchmarks explicitly and serially on an otherwise idle GPU::
 
     python -m pytest --nbmake --nbmake-timeout=1800 --overwrite docs/source/benchmarks/*.ipynb
 
-The manual ``Reconstruction benchmarks`` GitHub Actions workflow runs these
-notebooks on the GPU runner and uploads the executed reports. Routine validation
-workflows run only notebooks in ``docs/source/validation``. Documentation builds
-render saved benchmark outputs without executing the measurements.
+Run these measurements locally in the GPU environment; there is currently no
+benchmark-execution GitHub workflow. Documentation CI renders saved notebook
+outputs without running the measurements. Commit and push updated notebooks to
+publish new timings and figures.
 
 .. toctree::
     :caption: Centre of rotation

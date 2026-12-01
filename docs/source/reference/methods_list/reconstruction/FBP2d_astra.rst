@@ -31,6 +31,13 @@ in the following validation notebooks:
 
 * :doc:`FBP2D · I12 dataset 1 <../../../validation/reconstruction/direct/fbp2d_i12_dataset1>`
 
+Inputs and outputs
+------------------
+
+* **Input:** NumPy projections in 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``, plus a one-dimensional NumPy angle array in radians. All reconstruction methods require CUDA, including the NumPy-input FBP2D wrapper.
+* **Output:** A new C-contiguous ``float32`` NumPy volume in ``(Y, detector row, X)`` order. Output width and height follow ``recon_size`` and the method-specific sizing rules.
+* **Input changes:** The wrappers return a separate volume without in-place preprocessing of the supplied projections.
+
 API reference
 -------------
 

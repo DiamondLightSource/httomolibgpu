@@ -21,6 +21,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/misc/utils.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** A 2D image or 3D CuPy array, ``float32`` or ``uint16``.
+* **Output:** The supplied array, with the same shape and dtype.
+* **Input changes:** NaNs and infinities are replaced by zero in place when correction is enabled. For a view, only its selected elements are changed.
+
 API reference
 -------------
 

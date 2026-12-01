@@ -60,6 +60,7 @@ def median_filter(
     ----------
     data : cp.ndarray
         Input CuPy 3D array either float32 or uint16 data type.
+        Sliced and transposed arrays are supported; the input is not modified.
     kernel_size : int
         The size of the filter's kernel (a "diameter").
     dif : float, int
@@ -91,6 +92,8 @@ def median_filter(
 
     dz, dy, dx = data.shape
     input_type = data.dtype
+    # Raw CUDA kernels index contiguous storage rather than array strides.
+    data = cp.ascontiguousarray(data)
     output = cp.copy(data, order="C")
 
     # 3d median or dezinger

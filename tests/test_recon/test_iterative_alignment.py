@@ -16,6 +16,7 @@ def backend_result(image, views):
         shifts=np.zeros((views, 2)),
         shift_history=np.zeros((2, views, 2)),
         convergence=np.zeros(1),
+        estimated_convergence=np.zeros(1),
         residuals=np.zeros(2),
         valid_views=np.ones((1, views), dtype=bool),
         converged=True,
@@ -64,6 +65,9 @@ def test_alignment_axes_options_and_exports(
         normalization="phase",
         registration_backend="skimage",
         taper=False,
+        registration_sigma=[2.0, 1.0, 0.0],
+        convergence_patience=2,
+        residual_tolerance=0.005,
         relaxation=0.5,
         max_shift=2.0,
         tolerance=0.02,
@@ -111,6 +115,7 @@ def test_alignment_axes_options_and_exports(
         assert set(diagnostics) == {
             "shift_history",
             "convergence",
+            "estimated_convergence",
             "residuals",
             "valid_views",
             "converged",
@@ -134,6 +139,9 @@ def test_alignment_defaults_and_cleanup_on_failure(monkeypatch):
         )
     assert backend.align.call_args.kwargs["registration_backend"] == "httomolibgpu"
     assert backend.align.call_args.kwargs["initial"] is None
+    assert backend.align.call_args.kwargs["registration_sigma"] == 0.0
+    assert backend.align.call_args.kwargs["convergence_patience"] == 3
+    assert backend.align.call_args.kwargs["residual_tolerance"] == 1e-3
     backend.__exit__.assert_called_once()
     assert backend.__exit__.call_args.args[0] is RuntimeError
 
@@ -183,6 +191,7 @@ def test_alignment_gpu_recovers_translations(ensure_clean_memory):
         recon_mask_radius=None,
         taper=False,
         upsample_factor=20,
+        registration_sigma=0.5,
         tolerance=0.02,
         max_shift=1.0,
         return_diagnostics=True,

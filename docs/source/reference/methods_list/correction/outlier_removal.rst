@@ -90,6 +90,13 @@ Reconstruction effect
           FBP after removing raw-count outliers. Stripe artefacts and detector
           noise remain. Both images use the ideal reconstruction's display range.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``; sliced and transposed views are supported.
+* **Output:** A new C-contiguous CuPy array with the same shape and dtype.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

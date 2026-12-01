@@ -69,6 +69,13 @@ Papers and further reading
 
 * `Radial lens distortion correction with sub-pixel accuracy for X-ray micro-tomography <https://doi.org/10.1364/OE.23.032859>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** A 2D CuPy image or 3D projection stack, ``float32`` or ``uint16``.
+* **Output:** A CuPy stack with the original dtype; a 2D input is returned as a one-image 3D stack.
+* **Input changes:** Image values are corrected in place. The returned stack may be a view of the supplied image.
+
 API reference
 -------------
 

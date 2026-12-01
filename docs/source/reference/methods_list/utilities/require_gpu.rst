@@ -18,6 +18,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/cupywrapper.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** An operation name and optional CUDA device index.
+* **Output:** ``None`` when CUDA is usable; otherwise raises ``RuntimeError``.
+* **Input changes:** No array input or mutation. A device check may allocate a temporary GPU buffer.
+
 API reference
 -------------
 

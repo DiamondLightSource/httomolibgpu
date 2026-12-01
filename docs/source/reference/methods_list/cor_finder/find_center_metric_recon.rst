@@ -76,6 +76,13 @@ In this example we demonstrate how the choice of smoothing can affect the perfor
 
            :code:`metric_type = entropy`, :code:`squared_mask_x_y_size = None` (center), :code:`gaussian_filter_sigma = 3`. Correct CoR found as the masked image is smoothed.
 
+Inputs and outputs
+------------------
+
+* **Input:** A ``float32`` CuPy projection stack in 3D ``(angles, detector rows, detector columns)`` order and NumPy angles in radians.
+* **Output:** A scalar rotation-centre coordinate in detector pixels.
+* **Input changes:** The input is sliced for candidate reconstructions without in-place preprocessing.
+
 API reference
 -------------
 

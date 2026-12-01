@@ -45,6 +45,13 @@ For the separately executed timing case, see the :doc:`Vo benchmark
 <../../../benchmarks/center_vo_i12_dataset1>`.
 
 
+Inputs and outputs
+------------------
+
+* **Input:** A 2D sinogram or 3D CuPy projection stack, ``float32`` or ``uint16``.
+* **Output:** A scalar rotation-centre coordinate in detector pixels.
+* **Input changes:** The input is checked for NaNs and infinities, which may be replaced by zero in place. Pass copies to preserve invalid original values.
+
 API reference
 -------------
 

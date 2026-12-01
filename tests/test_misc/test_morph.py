@@ -45,13 +45,15 @@ def test_data_resampler(data, axis, ensure_clean_memory):
     assert scaled_data.ndim == 3
     if axis == 0:
         assert scaled_data.shape == (180, newshape[0], newshape[1])
-        assert_allclose(np.max(scaled_data), 1111.7404)
     if axis == 1:
         assert scaled_data.shape == (newshape[0], 128, newshape[1])
-        assert_allclose(np.max(scaled_data), 1102.0)
     if axis == 2:
         assert scaled_data.shape == (newshape[0], newshape[1], 160)
-        assert_allclose(np.max(scaled_data), 1113.2761)
+    from scipy.ndimage import zoom
+
+    factors = np.array(scaled_data.shape) / np.array(data.shape)
+    reference = zoom(data.get().astype(np.float32), factors, order=1)
+    assert_allclose(scaled_data, reference, rtol=1e-5, atol=1e-4)
     assert scaled_data.dtype == np.float32
     assert scaled_data.flags.c_contiguous
 
@@ -129,3 +131,35 @@ def test_sino_360_to_180_performance(ensure_clean_memory, rotation):
     duration_ms = float(time.perf_counter_ns() - start) * 1e-6 / 10
 
     assert "performance in ms" == duration_ms
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2])
+@pytest.mark.parametrize("method", ["linear", "nearest"])
+@pytest.mark.parametrize("dtype", [cp.float32, cp.uint16])
+def test_resampling_to_the_same_shape_preserves_values(axis, method, dtype):
+    data = cp.arange(120, dtype=dtype).reshape(4, 5, 6)
+    newshape = [size for index, size in enumerate(data.shape) if index != axis]
+    result = data_resampler(data, newshape, axis=axis, interpolation=method)
+    assert_allclose(result.get(), data.get(), rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2])
+def test_resampling_a_linear_ramp_preserves_endpoints(axis):
+    data = cp.arange(120, dtype=cp.float32).reshape(4, 5, 6)
+    result = data_resampler(data, [7, 3], axis=axis)
+    coordinates = []
+    sizes = iter([7, 3])
+    for index, size in enumerate(data.shape):
+        coordinates.append(
+            np.arange(size) if index == axis else np.linspace(0, size - 1, next(sizes))
+        )
+    z, y, x = np.meshgrid(*coordinates, indexing="ij")
+    assert_allclose(result.get(), 30 * z + 6 * y + x, rtol=1e-6, atol=1e-5)
+
+
+@pytest.mark.parametrize(
+    "shape", [[], [2], [2, 3, 4], [0, 3], [-1, 3], [2.5, 3], [True, 3]]
+)
+def test_resampling_requires_two_positive_sizes(shape):
+    with pytest.raises(ValueError, match="newshape"):
+        data_resampler(cp.ones((3, 4, 5), dtype=cp.float32), shape)

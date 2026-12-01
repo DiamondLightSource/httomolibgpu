@@ -24,6 +24,13 @@ Kak and Slaney, `Principles of Computerized Tomographic Imaging
 <https://www.slaney.org/pct/>`_ (author-hosted text). The numerical
 controls specific to this function are defined in the API above.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``. ``newshape`` gives two positive sizes for the axes being resampled.
+* **Output:** A new ``float32`` CuPy array. The selected axis keeps its length; the other two axes use ``newshape`` in input axis order.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

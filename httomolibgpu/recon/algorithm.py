@@ -1094,9 +1094,12 @@ def iterative_alignment(
     normalization: Optional[Literal["phase"]] = None,
     registration_backend: Literal["httomolibgpu", "skimage"] = "httomolibgpu",
     taper: bool = True,
+    registration_sigma: Union[float, Tuple[float, ...], list[float], np.ndarray] = 0.0,
     relaxation: float = 1.0,
     max_shift: Optional[float] = None,
     tolerance: float = 0.05,
+    convergence_patience: int = 3,
+    residual_tolerance: float = 1e-3,
     reference_view: Optional[int] = None,
     return_diagnostics: bool = False,
 ) -> Union[Tuple[cp.ndarray, np.ndarray], Tuple[cp.ndarray, np.ndarray, dict]]:
@@ -1152,12 +1155,25 @@ def iterative_alignment(
         "httomolibgpu": GPU registration; "skimage": CPU with per-view transfers.
     taper : bool, optional
         Apply a cosine edge taper for registration.
+    registration_sigma : float or sequence of float, optional
+        Nonnegative Gaussian width in detector pixels for registration only;
+        default 0 disables filtering. A sequence gives per-cycle widths, holding
+        the last value thereafter; length must not exceed iterations.
+        Filtering precedes centring/tapering and leaves reconstruction data unchanged.
     relaxation : float, optional
         Shift-update damping in (0, 1]; distinct from inner ADMM relaxation.
     max_shift : float, optional
         Positive per-cycle component bound in pixels; None applies no bound.
     tolerance : float, optional
-        Nonnegative RMS update stopping threshold in pixels; not an accuracy guarantee.
+        Nonnegative RMS reference-fixed correction threshold before damping/limiting,
+        in pixels; not an accuracy guarantee.
+    convergence_patience : int, optional
+        Positive number of consecutive stable cycles, default 3. All views must
+        be usable and the last filter width reached. First cycle is not stable.
+    residual_tolerance : float, optional
+        Nonnegative relative residual-change threshold, default 1e-3:
+        abs(new - old) <= residual_tolerance * max(abs(old), 1e-12).
+        Convergence is verified again after the final reconstruction.
     reference_view : int, optional
         Fix this view's shifts; None preserves mean shifts across usable views.
     return_diagnostics : bool, optional
@@ -1172,8 +1188,9 @@ def iterative_alignment(
         Absolute detector offsets, shape (views, 2), horizontal then vertical
         pixels; excludes scalar CoR offset.
     diagnostics : dict, optional
-        Only when return_diagnostics=True: shift_history, convergence, residuals,
-        valid_views, converged, geometry. See :ref:`method_iterative_alignment`.
+        Only when return_diagnostics=True: shift_history, convergence,
+        estimated_convergence, residuals, valid_views, converged, geometry.
+        See :ref:`method_iterative_alignment`.
     """
     __common_data_parameters_check(
         data,
@@ -1227,9 +1244,12 @@ def iterative_alignment(
                 normalization=normalization,
                 registration_backend=registration_backend,
                 taper=taper,
+                registration_sigma=registration_sigma,
                 relaxation=relaxation,
                 max_shift=max_shift,
                 tolerance=tolerance,
+                convergence_patience=convergence_patience,
+                residual_tolerance=residual_tolerance,
                 reference_view=reference_view,
                 recon_mask_radius=recon_mask_radius,
             )
@@ -1241,6 +1261,7 @@ def iterative_alignment(
             {
                 "shift_history": result.shift_history,
                 "convergence": result.convergence,
+                "estimated_convergence": result.estimated_convergence,
                 "residuals": result.residuals,
                 "valid_views": result.valid_views,
                 "converged": result.converged,

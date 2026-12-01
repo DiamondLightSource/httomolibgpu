@@ -107,9 +107,12 @@ def find_center_vo(
     data : cp.ndarray
         3D [angles, detY, detX] tomographic data or a 2D [angles, detX] sinogram as a CuPy array.
     ind : int, optional
-        Index of the slice to be used to estimate the CoR. If None is given, then the central sinogram will be extracted from the data array with a possible averaging, see .
+        Detector row used to estimate the CoR; None selects the central row.
+        Negative indices count from the last row.
     average_radius : int
-        Averaging multiple sinograms around the ind-indexed sinogram to improve the signal-to-noise ratio. It is recommended to keep this parameter smaller than 10.
+        Non-negative number of neighbouring rows to average on each side of ind.
+        The window is clipped at detector boundaries. Zero uses only ind;
+        averaging applies to both explicit and automatically selected rows.
     cor_initialisation_value : float, optional
         The initial approximation for the centre of rotation. If the value is None, use the horizontal centre of the projection/sinogram image.
     smin : int
@@ -170,18 +173,18 @@ def find_center_vo(
 
     angles_tot, detY_size, detX_size = data.shape
 
+    if average_radius < 0:
+        raise ValueError("average_radius must be non-negative")
     if ind is None:
-        ind = detY_size // 2  # middle slice index
-        # averaging the data here to improve SNR
-        if 2 * average_radius >= detY_size:
-            # reduce the averaging radius
-            average_radius = ind
-        if ind > 0:
-            _sino = cp.mean(
-                data[:, ind - average_radius : ind + average_radius + 1, :], axis=1
-            )
-        else:
-            _sino = data[:, ind, :]
+        ind = detY_size // 2
+    elif ind < 0:
+        ind += detY_size
+    if not 0 <= ind < detY_size:
+        raise ValueError("ind must select an existing detector row")
+    if average_radius:
+        first_row = max(0, ind - average_radius)
+        last_row = min(detY_size, ind + average_radius + 1)
+        _sino = cp.mean(data[:, first_row:last_row, :], axis=1)
     else:
         _sino = data[:, ind, :]
 

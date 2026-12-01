@@ -249,3 +249,46 @@ def test_find_center_pc_performance(ensure_clean_memory):
     duration_ms = float(time.perf_counter_ns() - start) * 1e-6 / 10
 
     assert "performance in ms" == duration_ms
+
+
+@pytest.mark.parametrize(
+    "ind,radius,expected",
+    [
+        (None, 1, 106 / 3),
+        (2, 1, 106 / 3),
+        (0, 1, 1.5),
+        (4, 1, 4.5),
+        (-1, 1, 4.5),
+        (2, 20, 112 / 5),
+        (2, 0, 100),
+    ],
+)
+def test_vo_search_receives_the_requested_row_average(
+    monkeypatch, ind, radius, expected
+):
+    from httomolibgpu.recon import rotation
+
+    seen = []
+
+    def capture_sinogram(sinogram, *args, **kwargs):
+        seen.append(sinogram.get())
+        return sinogram
+
+    monkeypatch.setattr(rotation, "gaussian_filter", capture_sinogram)
+    monkeypatch.setattr(rotation, "_search_coarse", lambda *args: cp.float32(16))
+    monkeypatch.setattr(rotation, "_search_fine", lambda *args: cp.float32(16))
+    rows = cp.array([1, 2, 100, 4, 5], dtype=cp.float32)
+    data = cp.broadcast_to(rows[None, :, None], (20, 5, 32)).copy()
+
+    find_center_vo(data, ind=ind, average_radius=radius)
+
+    assert len(seen) == 2
+    for sinogram in seen:
+        assert sinogram.shape == (20, 32)
+        assert_allclose(sinogram, expected)
+
+
+@pytest.mark.parametrize("options", [{"ind": 5}, {"ind": -6}, {"average_radius": -1}])
+def test_vo_rejects_invalid_row_selection(options):
+    with pytest.raises(ValueError, match="ind|average_radius"):
+        find_center_vo(cp.ones((20, 5, 32), dtype=cp.float32), **options)

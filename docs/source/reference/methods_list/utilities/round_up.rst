@@ -23,6 +23,13 @@ Implementation reference
 See the `library implementation <https://github.com/DiamondLightSource/httomolibgpu/blob/main/httomolibgpu/recon/rotation.py>`_
 for the precise numerical conventions used by this utility.
 
+Inputs and outputs
+------------------
+
+* **Input:** A real scalar value.
+* **Output:** An integer rounded away from zero.
+* **Input changes:** No array input or mutation.
+
 API reference
 -------------
 

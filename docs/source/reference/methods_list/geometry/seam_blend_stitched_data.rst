@@ -34,6 +34,13 @@ linear blending ramp above describes this library implementation.
 
 * `Data processing methods and data acquisition for samples larger than the field of view in parallel-beam tomography <https://doi.org/10.1364/OE.418448>`_.
 
+Inputs and outputs
+------------------
+
+* **Input:** CuPy with CUDA, or NumPy with the CPU fallback; see :doc:`array conventions <../../../introduction/workflow>`. Input: 3D ``(angles, detector rows, detector columns)``, ``float64``, ``float32``, ``uint8``, ``uint16`` or ``uint32``.
+* **Output:** A new array on the selected backend, retaining input dtype and reducing detector width by the overlap. Integer dtypes truncate fractional blended values.
+* **Input changes:** Input values are unchanged.
+
 API reference
 -------------
 

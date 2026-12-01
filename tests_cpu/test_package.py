@@ -26,6 +26,12 @@ def test_all_cuda_kernel_sources_are_packaged():
 
 
 def test_public_processing_exports_are_available():
-    for name in ("median_filter", "paganin_filter", "FBP3d_tomobar", "find_center_vo"):
+    for name in (
+        "median_filter",
+        "paganin_filter",
+        "FBP3d_tomobar",
+        "OSEM3d_tomobar",
+        "find_center_vo",
+    ):
         assert name in httomolibgpu.__all__
         assert callable(getattr(httomolibgpu, name))
