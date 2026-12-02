@@ -39,7 +39,7 @@ Installation
 Requirements
 ~~~~~~~~~~~~
 
-The current source requires Python **3.12 or newer**, NumPy **2.4.x** and
+The current source requires Python **3.12 or newer**, NumPy **2.4 or newer within 2.x** and
 CuPy **14.2 or newer**. GPU processing needs a CUDA-capable NVIDIA GPU and a compatible
 NVIDIA driver. Check driver availability with ``nvidia-smi`` before installing.
 ToMoBAR **2026.4.0 or newer** supplies the reconstruction backend.
@@ -58,7 +58,7 @@ Conda environment
 Create an environment with binary GPU dependencies, then install HTTomolibGPU::
 
     conda create --name httomolibgpu -c conda-forge \
-        python=3.12 'numpy=2.4.*' 'cupy>=14.2' 'astra-toolbox>=2.5' pip
+        python=3.12 'numpy>=2.4,<3' 'cupy>=14.2' 'astra-toolbox>=2.5' pip
     conda activate httomolibgpu
     python -m pip install httomolibgpu
 

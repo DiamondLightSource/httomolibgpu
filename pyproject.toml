@@ -40,7 +40,7 @@ dependencies = [
     "cupy>=14.2",
     "astra-toolbox>=2.5",
     "nvtx",
-    "numpy==2.4.*",
+    "numpy>=2.4,<3",
     "scipy",
     "pillow",
     "scikit-image",
