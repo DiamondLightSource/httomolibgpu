@@ -13,7 +13,7 @@ from httomolibgpu.recon import algorithm
 @pytest.mark.parametrize("method", ["SIRT", "CGLS"])
 @pytest.mark.parametrize(
     "center,padding,size,expected_padding",
-    [(None, False, None, 0), (7.25, True, 12, 4), (7.25, 2, 12, 2)],
+    [(None, False, None, 0), (7.25, True, 12, 5), (7.25, 2, 12, 2)],
 )
 def test_iterative_geometry_options_and_output(
     monkeypatch, method, center, padding, size, expected_padding
@@ -47,7 +47,9 @@ def test_iterative_geometry_options_and_output(
     assert_array_equal(scan.angles, -angles)
     assert scan.detector_shape == (2, 16)
     assert scan.centre_of_rotation == 8 - (8 if center is None else center) - 0.5
-    assert kwargs["volume_geometry"].shape == (2, width, width)
+    working = max(width, 16 + 2 * expected_padding) if expected_padding else width
+    assert kwargs["volume_geometry"].shape == (2, working, working)
+    assert kwargs["output_shape"] == (2, width, width)
     assert kwargs["detector_padding"] == expected_padding
     assert kwargs["device_index"] == 0
     assert kwargs["backend"] == "astra"

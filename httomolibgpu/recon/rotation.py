@@ -948,6 +948,8 @@ def find_center_metric_recon(
         Index of the slice to be used for estimate the CoR. If 'None' is given, the zero slice will be used.
     recon_iterations: int, optional
         Set only for iterative methods: :code:`'SIRT3d_tomobar'`, :code:`'CGLS3d_tomobar'`.
+        If None, use 100 iterations for SIRT or 15 for CGLS. An explicit value
+        overrides the corresponding default for every candidate centre.
     cor_initialisation_value : float, optional
         The initial approximation for the centre of rotation. If the value is None, use the horizontal centre of the projection/sinogram image.
     squared_mask_x_y_size: list, optional
@@ -990,11 +992,12 @@ def find_center_metric_recon(
     __check_variable_type(
         recon_iterations, [int, type(None)], "recon_iterations", [], methods_name
     )
-    if recon_iterations is None and reconstruction_method in [
-        "SIRT3d_tomobar",
-        "CGLS3d_tomobar",
-    ]:
-        recon_iterations_n = 15
+    recon_iterations_n = recon_iterations
+    if recon_iterations_n is None:
+        if reconstruction_method == "SIRT3d_tomobar":
+            recon_iterations_n = 100
+        elif reconstruction_method == "CGLS3d_tomobar":
+            recon_iterations_n = 15
     __check_variable_type(
         gaussian_filter_sigma,
         [float, type(None)],

@@ -40,15 +40,17 @@ Requirements
 ~~~~~~~~~~~~
 
 The current source requires Python **3.12 or newer**, NumPy **2.4.x** and
-CuPy **14.2.x**. GPU processing needs a CUDA-capable NVIDIA GPU and a compatible
+CuPy **14.2 or newer**. GPU processing needs a CUDA-capable NVIDIA GPU and a compatible
 NVIDIA driver. Check driver availability with ``nvidia-smi`` before installing.
-ToMoBAR supplies the reconstruction backend, including ASTRA Toolbox.
+ToMoBAR **2026.4.0 or newer** supplies the reconstruction backend.
+ASTRA Toolbox **2.5 or newer** is also required.
 
 The current reconstruction and denoising wrappers use ToMoBAR's
 ``geometry``, ``reconstruction`` and ``regularisers`` APIs. When using this
-source checkout, install a compatible ToMoBAR checkout following its
+source checkout, install ToMoBAR 2026.4.0 or newer. If that release is not yet
+available, install a compatible ToMoBAR checkout following its
 `source installation guide <https://dkazanc.github.io/ToMoBAR/getting_started/alternative_installation.html>`_;
-a published ToMoBAR release may expose an older API.
+older ToMoBAR releases do not provide the required APIs.
 
 Conda environment
 ~~~~~~~~~~~~~~~~~
@@ -56,7 +58,7 @@ Conda environment
 Create an environment with binary GPU dependencies, then install HTTomolibGPU::
 
     conda create --name httomolibgpu -c conda-forge \
-        python=3.12 'numpy=2.4.*' 'cupy=14.2.*' 'astra-toolbox>=2.5' pip
+        python=3.12 'numpy=2.4.*' 'cupy>=14.2' 'astra-toolbox>=2.5' pip
     conda activate httomolibgpu
     python -m pip install httomolibgpu
 

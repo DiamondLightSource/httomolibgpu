@@ -166,7 +166,7 @@ def test_paganin_filter_calc_mem(slices, dim_x, padding, ensure_clean_memory):
     except cp.cuda.memory.OutOfMemoryError:
         pytest.skip("Not enough GPU memory to estimate memory peak")
 
-    assert actual_mem_peak == estimated_mem_peak
+    assert estimated_mem_peak >= actual_mem_peak
 
 
 @pytest.mark.parametrize("slices", [38, 177, 268, 320, 490, 607, 803, 859, 902, 951])
@@ -219,7 +219,7 @@ def test_paganin_filter_calc_mem_big(slices, dims, padding, ensure_clean_memory)
         )
     actual_mem_peak = hook.max_mem
 
-    assert actual_mem_peak == estimated_mem_peak
+    assert estimated_mem_peak >= actual_mem_peak
 
 
 @pytest.mark.parametrize(

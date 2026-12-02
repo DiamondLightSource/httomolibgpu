@@ -37,13 +37,14 @@ classifiers = [
 requires-python = ">=3.12"
 dynamic = ["version"]
 dependencies = [
-    "cupy==14.2.*",
+    "cupy>=14.2",
+    "astra-toolbox>=2.5",
     "nvtx",
     "numpy==2.4.*",
     "scipy",
     "pillow",
     "scikit-image",
-    "tomobar",
+    "tomobar>=2026.4.0",
     "PyWavelets",
 ]
 

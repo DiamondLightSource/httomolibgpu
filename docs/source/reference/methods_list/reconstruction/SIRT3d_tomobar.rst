@@ -12,6 +12,12 @@ and :math:`\mathbf{A}^{\intercal}` is the transpose (back-projection) operator. 
 which are pre-calculated before the main iterations.
 
 
+When ``detector_pad`` is enabled, reconstruction uses a working width of
+``max(requested output width, padded detector width)``. The result is centrally
+cropped to ``recon_size``, or to the original detector width when it is omitted.
+Masking is applied on the working grid before cropping. ADMM warm starts also
+use the full working grid and do not change the requested output size.
+
 **Where and how to use it:**
 
 When the data is noisy, incomplete, or limited-angle data. Normally direct methods do not work well with that kind of data so it is recommended to use iterative methods.

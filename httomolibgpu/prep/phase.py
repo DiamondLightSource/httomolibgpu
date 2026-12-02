@@ -46,9 +46,7 @@ next_fast_len = cupywrapper.next_fast_len
 if cupy_run:
     from cupyx.scipy.fft import fft2, fftshift, ifft2
     from cupyx.scipy.fftpack import get_fft_plan
-    from tomobar.reconstruction.memory import DeviceMemStack
 else:
-    DeviceMemStack = cupywrapper._UnavailableGPU("DeviceMemStack")
     fft2 = cupywrapper._UnavailableGPU("fft2")
     ifft2 = cupywrapper._UnavailableGPU("ifft2")
     fftshift = cupywrapper._UnavailableGPU("fftshift")
@@ -74,6 +72,8 @@ def paganin_filter(
     ] = "next_power_of_2",
     pad_x_y: Optional[list] = None,
     calc_peak_gpu_mem: bool = False,
+    *,
+    dtype: np.dtype = np.float32,
 ) -> cp.ndarray:
     """
     Perform single-material phase retrieval from flats/darks corrected tomographic measurements. For more detailed information, see :ref:`phase_contrast_module`.
@@ -99,7 +99,10 @@ def paganin_filter(
         Padding values in pixels horizontally and vertically. Must be None,
         unless calculate_padding_value_method is 'use_pad_x_y'.
     calc_peak_gpu_mem: bool
-        Parameter to support memory estimation in HTTomo. Irrelevant to the method itself and can be ignored by user.
+        Return estimated peak array memory for a shape tuple instead of filtering.
+    dtype : object, optional
+        Input storage dtype for shape-only memory estimation, default float32.
+        Ignored when filtering an array; its own dtype is used.
 
     Returns
     -------
@@ -149,41 +152,24 @@ def paganin_filter(
     )
     ###################################
 
-    mem_stack = DeviceMemStack() if calc_peak_gpu_mem else None
-    if not mem_stack:
-        # Check the input data is valid
-        __check_if_data_3D_array(data, methods_name)
-        __check_if_data_correct_type(
-            data, accepted_type=["float32", "uint16"], methods_name=methods_name
+    if calc_peak_gpu_mem:
+        return _estimate_paganin_memory(
+            data, dtype, calculate_padding_value_method, pad_x_y
         )
-    if mem_stack:
-        mem_stack.malloc(np.prod(data) * np.float32().itemsize)
-    dz_orig, dy_orig, dx_orig = data.shape if not mem_stack else data
-
-    padded_data, pad_tup = _pad_projections(
-        data, calculate_padding_value_method, pad_x_y, mem_stack
+    __check_if_data_3D_array(data, methods_name)
+    __check_if_data_correct_type(
+        data, accepted_type=["float32", "uint16"], methods_name=methods_name
     )
-
-    dz, dy, dx = padded_data.shape if not mem_stack else padded_data
-
-    # 3D FFT of data data
-    if mem_stack:
-        mem_stack.malloc(np.prod(padded_data) * np.complex64().itemsize)
-        mem_stack.free(np.prod(padded_data) * np.float32().itemsize)
-        fft_input = cp.empty(padded_data, dtype=cp.complex64)
-    else:
-        padded_data = cp.asarray(padded_data, dtype=cp.complex64)
-        fft_input = padded_data
-
-    fft_plan = get_fft_plan(fft_input, axes=(-2, -1))
-    if mem_stack:
-        mem_stack.malloc(fft_plan.work_area.mem.size)
-        mem_stack.free(fft_plan.work_area.mem.size)
-    else:
-        with fft_plan:
-            fft_data = fft2(padded_data, axes=(-2, -1), overwrite_x=True)
-        del padded_data
-    del fft_input
+    dz_orig, dy_orig, dx_orig = data.shape
+    padded_data, pad_tup = _pad_projections(
+        data, calculate_padding_value_method, pad_x_y
+    )
+    dz, dy, dx = padded_data.shape
+    padded_data = cp.asarray(padded_data, dtype=cp.complex64)
+    fft_plan = get_fft_plan(padded_data, axes=(-2, -1))
+    with fft_plan:
+        fft_data = fft2(padded_data, axes=(-2, -1), overwrite_x=True)
+    del padded_data
     del fft_plan
 
     # calculate alpha constant
@@ -193,56 +179,24 @@ def paganin_filter(
     indx = _reciprocal_coord(pixel_size, dy)
     indy = _reciprocal_coord(pixel_size, dx)
 
-    if mem_stack:
-        mem_stack.malloc(indx.size * indx.dtype.itemsize)  # cp.asarray(indx)
-        mem_stack.malloc(indx.size * indx.dtype.itemsize)  # cp.square
-        mem_stack.free(indx.size * indx.dtype.itemsize)  # cp.asarray(indx)
-        mem_stack.malloc(indy.size * indy.dtype.itemsize)  # cp.asarray(indy)
-        mem_stack.malloc(indy.size * indy.dtype.itemsize)  # cp.square
-        mem_stack.free(indy.size * indy.dtype.itemsize)  # cp.asarray(indy)
-
-        mem_stack.malloc(indx.size * indy.size * indx.dtype.itemsize)  # cp.add.outer
-        mem_stack.free(indx.size * indx.dtype.itemsize)  # cp.square
-        mem_stack.free(indy.size * indy.dtype.itemsize)  # cp.square
-        mem_stack.malloc(indx.size * indy.size * indx.dtype.itemsize)  # phase_filter
-        mem_stack.free(indx.size * indy.size * indx.dtype.itemsize)  # cp.add.outer
-        mem_stack.free(indx.size * indy.size * indx.dtype.itemsize)  # phase_filter
-
-    else:
-        # Build Lorentzian-type filter
-        phase_filter = fftshift(
+    # Build and normalise the Lorentzian-type filter.
+    phase_filter = fftshift(
+        1.0
+        / (
             1.0
-            / (
-                1.0
-                + alpha
-                * (
-                    cp.add.outer(
-                        cp.square(cp.asarray(indx)), cp.square(cp.asarray(indy))
-                    )
-                )
-            )
+            + alpha
+            * cp.add.outer(cp.square(cp.asarray(indx)), cp.square(cp.asarray(indy)))
         )
-
-        phase_filter = phase_filter / phase_filter.max()  # normalisation
-
-        # Filter projections
-        fft_data *= phase_filter
-        del phase_filter
-
-    # Apply filter and take inverse FFT
-    ifft_input = (
-        fft_data if not mem_stack else cp.empty(padded_data, dtype=cp.complex64)
     )
-    ifft_plan = get_fft_plan(ifft_input, axes=(-2, -1))
-    if mem_stack:
-        mem_stack.malloc(ifft_plan.work_area.mem.size)
-        mem_stack.free(ifft_plan.work_area.mem.size)
-    else:
-        with ifft_plan:
-            ifft_filtered_data = ifft2(fft_data, axes=(-2, -1), overwrite_x=True)
-        del fft_data
+    phase_filter = phase_filter / phase_filter.max()
+    fft_data *= phase_filter
+    del phase_filter
+
+    ifft_plan = get_fft_plan(fft_data, axes=(-2, -1))
+    with ifft_plan:
+        ifft_filtered_data = ifft2(fft_data, axes=(-2, -1), overwrite_x=True)
+    del fft_data
     del ifft_plan
-    del ifft_input
 
     # slicing indices for cropping
     slc_indices = (
@@ -250,16 +204,6 @@ def paganin_filter(
         slice(pad_tup[1][0], pad_tup[1][0] + dy_orig, 1),
         slice(pad_tup[2][0], pad_tup[2][0] + dx_orig, 1),
     )
-
-    if mem_stack:
-        mem_stack.malloc(np.prod(data) * np.float32().itemsize)  # astype(cp.float32)
-        mem_stack.free(
-            np.prod(padded_data) * np.complex64().itemsize
-        )  # ifft_filtered_data
-        mem_stack.malloc(
-            np.prod(data) * np.float32().itemsize
-        )  # return _log_kernel(data)
-        return mem_stack.highwater
 
     # crop the padded filtered data:
     # .real should not be used for now, see: https://github.com/cupy/cupy/issues/9750
@@ -275,6 +219,84 @@ def paganin_filter(
     )
 
     return _log_kernel(data)
+
+
+def _estimate_paganin_memory(shape, dtype, padding_method, pad_x_y):
+    """Bound rounded live arrays and exact batched cuFFT workspace.
+
+    Only the cuFFT plan workspace is allocated during estimation, never an
+    image stack. Forward and inverse plans have the same C2C layout and are
+    released sequentially. Context, compilation and unused pool blocks are
+    outside this array-memory estimate.
+    """
+    dtype = np.dtype(dtype)
+    if dtype not in (np.dtype(np.uint16), np.dtype(np.float32)):
+        raise ValueError("paganin_filter requires uint16 or float32")
+    shape = tuple(int(size) for size in shape)
+    if len(shape) != 3 or any(size <= 0 for size in shape):
+        raise ValueError("paganin_filter requires a positive 3D shape")
+    pads = _calculate_pad_size(shape, padding_method, pad_x_y)
+    batch, height, width = (
+        size + left + right for size, (left, right) in zip(shape, pads)
+    )
+    if min(batch, height, width) <= 0:
+        raise ValueError("padded dimensions must be positive")
+
+    def rounded(size):
+        return ((int(size) + 511) // 512) * 512
+
+    original = rounded(math.prod(shape) * dtype.itemsize)
+    padded = rounded(batch * height * width * dtype.itemsize)
+    spectrum = rounded(batch * height * width * 8)
+    output = rounded(math.prod(shape) * 4)
+    plane = rounded(height * width * 4)
+    # Match get_fft_plan for contiguous complex64 stacks over the last axes.
+    # PlanNd allocates workspace but needs no input/output image allocation.
+    dimensions = (height, width)
+    distance = height * width
+    plan = cp.cuda.cufft.PlanNd(
+        dimensions,
+        dimensions,
+        1,
+        distance,
+        dimensions,
+        1,
+        distance,
+        cp.cuda.cufft.CUFFT_C2C,
+        batch,
+        "C",
+        2,
+        None,
+    )
+    workspace = rounded(plan.work_area.mem.size)
+    del plan
+
+    # Padding can copy an aliased edge before broadcasting it. This allowance
+    # covers the larger horizontal/vertical boundary across all frames.
+    edge = (
+        rounded(batch * max(height, width) * dtype.itemsize)
+        if any(left or right for left, right in pads)
+        else 0
+    )
+    # Coordinate uploads/squares can coexist with the outer-sum plane. Later
+    # normalisation holds old/new filters and the maximum scalar together.
+    # Reserve small reduction metadata/temporaries separately from pool sizes.
+    filter_scratch = (
+        max(
+            2 * rounded(height * 4) + 2 * rounded(width * 4) + plane,
+            2 * plane + rounded(4),
+        )
+        + 8 * 512
+    )
+    peak = max(
+        original + padded + edge,
+        original + padded + spectrum,
+        original + spectrum + workspace,
+        original + spectrum + filter_scratch,
+        original + spectrum + output,
+        original + 2 * output,
+    )
+    return int(peak)
 
 
 def _calculate_alpha(energy, distance_micron, ratio_delta_beta):
@@ -369,7 +391,6 @@ def _pad_projections(
         "next_power_of_2", "next_fast_length", "use_pad_x_y"
     ],
     pad_x_y: Optional[list],
-    mem_stack: Optional[DeviceMemStack],
 ) -> Tuple[cp.ndarray, Tuple[int, int]]:
     """
     Performs padding of each projection to a size optimal for FFT.
@@ -391,19 +412,13 @@ def _pad_projections(
     ndarray: padded 3d projection data
     tuple: a tuple with padding dimensions
     """
-    full_shape_data = cp.shape(data) if not mem_stack else data
+    full_shape_data = cp.shape(data)
 
     pad_list = _calculate_pad_size(
         full_shape_data, calculate_padding_value_method, pad_x_y
     )
 
-    if mem_stack:
-        padded_data = [
-            sh + pad[0] + pad[1] for sh, pad in zip(full_shape_data, pad_list)
-        ]
-        mem_stack.malloc(np.prod(padded_data) * np.float32().itemsize)
-    else:
-        padded_data = cp.pad(data, tuple(pad_list), "edge")
+    padded_data = cp.pad(data, tuple(pad_list), "edge")
 
     return padded_data, tuple(pad_list)
 

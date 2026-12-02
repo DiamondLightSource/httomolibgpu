@@ -17,6 +17,11 @@ Usage and parameters
 
 This is the ideal unregularised subset update, with elementwise products and division. A_s is the subset projector and b_s its emission data. subsets_number=1 gives MLEM. iterations counts full visits to all subsets. Increasing subsets changes convergence and noise behaviour. See :ref:`iterative_regularisation` for regularisation settings; regularisation_parameter=0 disables smoothing.
 
+With ``detector_pad`` enabled, reconstruction uses a working width of
+``max(requested output width, padded detector width)``. It returns the central
+crop specified by ``recon_size``, defaulting to the original detector width.
+Masking is applied on the working grid before cropping.
+
 Validation coverage
 -------------------
 

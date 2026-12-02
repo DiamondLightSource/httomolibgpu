@@ -12,6 +12,12 @@ can be resolved by using regularisation :cite:`kazantsev2019ccpi`. There are few
 API :func:`httomolibgpu.recon.algorithm.FISTA3d_tomobar`.
 
 
+When ``detector_pad`` is enabled, reconstruction uses a working width of
+``max(requested output width, padded detector width)``. The result is centrally
+cropped to ``recon_size``, or to the original detector width when it is omitted.
+Masking is applied on the working grid before cropping. ADMM warm starts also
+use the full working grid and do not change the requested output size.
+
 **Where and how to use it:**
 
 When the data is highly inaccurate,  noisy, incomplete, or limited-angle data. Due to added regularisation, the quality of FISTA reconstruction  is expected to be better than other classical methods, such as,

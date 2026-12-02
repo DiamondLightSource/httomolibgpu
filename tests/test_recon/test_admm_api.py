@@ -18,9 +18,10 @@ def test_admm_options_warm_start_and_shape(
 ):
     data = cp.zeros((3, 2, 16), dtype=cp.float32)
     angles = np.linspace(0, np.pi, 3)
-    size = 24 if padding and initialisation is not None else 12
+    size = 12
+    working = 26 if padding else 12
     native = cp.arange(2 * size * size, dtype=cp.float32).reshape(2, size, size)
-    initial = cp.ones_like(native)
+    initial = cp.ones((2, working, working), dtype=cp.float32)
     backend = MagicMock()
     backend.__enter__.return_value = backend
     backend.ADMM.return_value = native
@@ -61,8 +62,9 @@ def test_admm_options_warm_start_and_shape(
     ctor = factory.call_args_list[0].kwargs
     assert_array_equal(ctor["projection_geometry"].angles, -angles)
     assert ctor["projection_geometry"].centre_of_rotation == 0.25
-    assert ctor["volume_geometry"].shape == (2, size, size)
-    assert ctor["detector_padding"] == (4 if padding else 0)
+    assert ctor["volume_geometry"].shape == (2, working, working)
+    assert ctor["output_shape"] == (2, size, size)
+    assert ctor["detector_padding"] == (5 if padding else 0)
     assert ctor["num_subsets"] == 1
     assert ctor["device_index"] == 0
     assert ctor["backend"] == "astra"
@@ -113,8 +115,13 @@ def test_admm_options_warm_start_and_shape(
             }
         else:
             call.assert_not_called()
-    factory.assert_called_once()
-    backend.__exit__.assert_called_once_with(None, None, None)
+    warm_calls = 1 if initialisation in ("CGLS", "SIRT") else 0
+    assert factory.call_count == 1 + warm_calls
+    assert backend.__exit__.call_count == 1 + warm_calls
+    if warm_calls:
+        warm_ctor = factory.call_args_list[1].kwargs
+        assert warm_ctor["volume_geometry"] is ctor["volume_geometry"]
+        assert "output_shape" not in warm_ctor
 
 
 @pytest.mark.parametrize("stage", ["FBP", "SIRT", "ADMM"])
@@ -140,7 +147,7 @@ def test_admm_closes_after_failure(monkeypatch, stage):
             np.arange(3.0),
             initialisation="SIRT" if stage == "SIRT" else "FBP",
         )
-    backend.__exit__.assert_called_once()
+    assert backend.__exit__.call_count == (2 if stage == "SIRT" else 1)
     assert backend.__exit__.call_args.args[0] is RuntimeError
     if stage == "FBP":
         direct.__exit__.assert_called_once()
@@ -185,7 +192,7 @@ def test_admm_rejects_invalid_options_before_initialisation(monkeypatch, options
 @pytest.mark.parametrize("fidelity", ["LS", "PWLS", "SWLS"])
 @pytest.mark.parametrize(
     "initialisation,padding,size",
-    [(None, False, 12), ("FBP", True, 24), ("CGLS", False, 12), ("SIRT", False, 12)],
+    [(None, False, 12), ("FBP", True, 12), ("CGLS", False, 12), ("SIRT", False, 12)],
 )
 def test_admm_native_warm_start_smoke(
     initialisation, padding, size, ensure_clean_memory, fidelity, data_solver

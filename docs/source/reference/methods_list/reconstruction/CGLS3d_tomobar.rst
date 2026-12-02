@@ -11,6 +11,12 @@ The algorithm aims to solve the system of normal equations :math:`\mathbf{A}^{\i
 and :math:`\mathbf{A}^{\intercal}` is the transpose (back-projection) operator.
 
 
+When ``detector_pad`` is enabled, reconstruction uses a working width of
+``max(requested output width, padded detector width)``. The result is centrally
+cropped to ``recon_size``, or to the original detector width when it is omitted.
+Masking is applied on the working grid before cropping. ADMM warm starts also
+use the full working grid and do not change the requested output size.
+
 **Where and how to use it:**
 
 When the tomographic data is noisy, incomplete, or/and it is the limited-angle data. CGLS is more efficient and accurate than classical iterative methods but requires careful handling of the number of iterations to avoid amplifying noise (method's divergence).

@@ -147,3 +147,14 @@ API reference
 -------------
 
 :func:`httomolibgpu.recon.algorithm.iterative_alignment` — signature, input/output types and full parameter details.
+
+
+Detector padding and reconstruction size
+----------------------------------------
+
+Detector padding enlarges the working reconstruction grid to at least the
+padded detector width. The returned image is centrally cropped to
+``recon_size``, defaulting to the original detector width. A supplied initial
+image uses this requested output size and is embedded in the working grid
+with zero padding. Registration uses the full working grid; masking precedes
+the final output crop.

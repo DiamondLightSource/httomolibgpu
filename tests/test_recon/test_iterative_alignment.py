@@ -89,14 +89,18 @@ def test_alignment_axes_options_and_exports(
     np.testing.assert_array_equal(ctor["projection_geometry"].angles, -angles)
     np.testing.assert_array_equal(ctor["projection_geometry"].detector_shifts, shifts)
     assert ctor["projection_geometry"].centre_of_rotation == 0.25
-    assert ctor["volume_geometry"].shape == (3, 12, 12)
-    assert ctor["detector_padding"] == 4
+    assert ctor["volume_geometry"].shape == (3, 26, 26)
+    assert ctor["output_shape"] == (3, 12, 12)
+    assert ctor["detector_padding"] == 5
     assert ctor["num_subsets"] == 1
     assert ctor["backend"] == "astra"
     assert backend.align.call_args.args[0] is data
     forwarded = backend.align.call_args.kwargs.copy()
     native_initial = forwarded.pop("initial")
-    np.testing.assert_array_equal(cp.asnumpy(cp.asarray(native_initial)), native.get())
+    expected_initial = np.pad(native.get(), ((0, 0), (7, 7), (7, 7)))
+    np.testing.assert_array_equal(
+        cp.asnumpy(cp.asarray(native_initial)), expected_initial
+    )
     assert forwarded.pop("input_axes") == ["angles", "detY", "detX"]
     assert forwarded == controls
     np.testing.assert_array_equal(
@@ -157,7 +161,8 @@ def test_alignment_rejects_invalid_initial_order(initial):
         )
 
 
-def test_alignment_gpu_recovers_translations(ensure_clean_memory):
+@pytest.mark.parametrize("padding", [False, 3])
+def test_alignment_gpu_recovers_translations(ensure_clean_memory, padding):
     """Exercise geometry updates and GPU registration on synthetic measurements."""
     from tomobar.geometry import Parallel3DGeometry, Volume3DGeometry
     from tomobar.reconstruction.iterative import IterativeReconstructor
@@ -184,6 +189,7 @@ def test_alignment_gpu_recovers_translations(ensure_clean_memory):
         data,
         angles,
         center=19.5,
+        detector_pad=padding,
         recon_size=32,
         initial=truth.swapaxes(0, 1),
         iterations=5,

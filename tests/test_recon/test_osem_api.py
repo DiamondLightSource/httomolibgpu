@@ -47,8 +47,10 @@ def test_osem_geometry_regularisation_and_output(
     ctor = factory.call_args.kwargs
     assert_array_equal(ctor["projection_geometry"].angles, -angles)
     assert ctor["projection_geometry"].centre_of_rotation == 0.25
-    assert ctor["volume_geometry"].shape == (2, 12, 12)
-    assert ctor["detector_padding"] == (4 if padding is True else 0)
+    working = 26 if padding is True else 12
+    assert ctor["volume_geometry"].shape == (2, working, working)
+    assert ctor["output_shape"] == (2, 12, 12)
+    assert ctor["detector_padding"] == (5 if padding is True else 0)
     assert ctor["num_subsets"] == subsets
     assert ctor["backend"] == "astra"
     assert ctor["device_index"] == 0

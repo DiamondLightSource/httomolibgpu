@@ -42,6 +42,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from typing import Literal, Optional, Tuple, Type, Union
 
@@ -108,7 +109,7 @@ def FBP2d_astra(
     filter_parameter: Optional[float] = None,
     filter_d: Optional[float] = None,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     gpu_id: int = 0,
 ) -> np.ndarray:
     """Slice-wise ASTRA FBP reconstruction. See :ref:`method_FBP2d_astra`.
@@ -135,7 +136,7 @@ def FBP2d_astra(
         Slice width and height in pixels; None uses unpadded detector width.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     gpu_id : int
         CUDA device for reconstruction; NumPy slices are transferred to it.
 
@@ -217,7 +218,7 @@ def FBP3d_tomobar(
     detector_pad: Union[bool, int] = False,
     filter_freq_cutoff: float = 0.35,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     gpu_id: int = 0,
 ) -> cp.ndarray:
     """GPU 3D filtered backprojection. See :ref:`method_FBP3d_tomobar`.
@@ -240,7 +241,7 @@ def FBP3d_tomobar(
         Slice width and height in pixels; None uses unpadded detector width.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     gpu_id : int
         CUDA device index. CuPy input must reside on this device.
 
@@ -296,7 +297,7 @@ def LPRec3d_tomobar(
     filter_type: str = "shepp",
     filter_freq_cutoff: float = 1.0,
     recon_size: Optional[int] = None,
-    recon_mask_radius: float = 0.95,
+    recon_mask_radius: float = 2.0,
     power_of_2_oversampling: Optional[bool] = True,
     power_of_2_cropping: Optional[bool] = False,
     min_mem_usage_filter: Optional[bool] = True,
@@ -326,7 +327,7 @@ def LPRec3d_tomobar(
         Slice width and height in pixels; None uses unpadded detector width.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     power_of_2_oversampling : bool, optional
         Choose a power-of-two filtering FFT width; False uses oversampling_level.
     power_of_2_cropping : bool, optional
@@ -420,7 +421,7 @@ def SIRT3d_tomobar(
     center: Optional[float] = None,
     detector_pad: Union[bool, int] = False,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     iterations: int = 300,
     nonnegativity: bool = True,
     gpu_id: int = 0,
@@ -440,10 +441,12 @@ def SIRT3d_tomobar(
         Edge padding per detector side: False disables, True estimates,
         an integer specifies pixels. Does not itself enlarge the output.
     recon_size : int, optional
-        Slice width and height in pixels; None uses unpadded detector width.
+        Output slice width and height; None uses unpadded detector width.
+        With padding, the working width is max(recon_size, padded detector
+        width), and the result is centrally cropped to the requested size.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     iterations : int
         Number of SIRT iterations.
     nonnegativity : bool
@@ -472,13 +475,14 @@ def SIRT3d_tomobar(
     __common_iterative_basic_parameters_check(methods_name, iterations, nonnegativity)
     ###################################
 
-    scan, grid, detector_pad = _build_reconstruction_geometry(
+    scan, grid, detector_pad, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
     with IterativeReconstructor(
         projection_geometry=scan,
         volume_geometry=grid,
         detector_padding=detector_pad,
+        output_shape=output_shape,
         device_index=gpu_id,
         backend="astra",
         num_subsets=1,
@@ -501,7 +505,7 @@ def CGLS3d_tomobar(
     center: Optional[float] = None,
     detector_pad: Union[bool, int] = False,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     iterations: int = 20,
     nonnegativity: bool = True,
     gpu_id: int = 0,
@@ -521,10 +525,12 @@ def CGLS3d_tomobar(
         Edge padding per detector side: False disables, True estimates,
         an integer specifies pixels. Does not itself enlarge the output.
     recon_size : int, optional
-        Slice width and height in pixels; None uses unpadded detector width.
+        Output slice width and height; None uses unpadded detector width.
+        With padding, the working width is max(recon_size, padded detector
+        width), and the result is centrally cropped to the requested size.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     iterations : int
         Number of CGLS iterations.
     nonnegativity : bool
@@ -553,13 +559,14 @@ def CGLS3d_tomobar(
     __common_iterative_basic_parameters_check(methods_name, iterations, nonnegativity)
     ###################################
 
-    scan, grid, detector_pad = _build_reconstruction_geometry(
+    scan, grid, detector_pad, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
     with IterativeReconstructor(
         projection_geometry=scan,
         volume_geometry=grid,
         detector_padding=detector_pad,
+        output_shape=output_shape,
         device_index=gpu_id,
         backend="astra",
         num_subsets=1,
@@ -582,7 +589,7 @@ def FISTA3d_tomobar(
     center: Optional[float] = None,
     detector_pad: Union[bool, int] = False,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     iterations: int = 20,
     subsets_number: int = 6,
     data_fidelity: str = "LS",
@@ -612,10 +619,12 @@ def FISTA3d_tomobar(
         Edge padding per detector side: False disables, True estimates,
         an integer specifies pixels. Does not itself enlarge the output.
     recon_size : int, optional
-        Slice width and height in pixels; None uses unpadded detector width.
+        Output slice width and height; None uses unpadded detector width.
+        With padding, the working width is max(recon_size, padded detector
+        width), and the result is centrally cropped to the requested size.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     iterations : int
         Outer FISTA iterations; each visits all subsets.
     subsets_number : int
@@ -679,13 +688,14 @@ def FISTA3d_tomobar(
         regularisation_half_precision,
         regularisation_options,
     )
-    scan, grid, detector_pad = _build_reconstruction_geometry(
+    scan, grid, detector_pad, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
     with IterativeReconstructor(
         projection_geometry=scan,
         volume_geometry=grid,
         detector_padding=detector_pad,
+        output_shape=output_shape,
         device_index=gpu_id,
         backend="astra",
         num_subsets=subsets_number,
@@ -718,8 +728,8 @@ def ADMM3d_tomobar(
     center: Optional[float] = None,
     detector_pad: Union[bool, int] = False,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
-    iterations: int = 3,
+    recon_mask_radius: Optional[float] = 2.0,
+    iterations: int = 10,
     data_fidelity: str = "LS",
     initialisation: Literal["FBP", "CGLS", "SIRT", None] = None,
     rho: float = 1.0,
@@ -756,13 +766,13 @@ def ADMM3d_tomobar(
         Edge padding per detector side: False disables, True estimates,
         an integer specifies pixels. Does not itself enlarge the output.
     recon_size : int, optional
-        Slice width/height; None uses unpadded detector width. With a warm start
-        and nonzero padding, padded detector width overrides this value.
+        Output slice width/height; None uses unpadded detector width. Padding
+        enlarges the working grid; the result is centrally cropped to this size.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     iterations : int
-        Number of full-data ADMM iterations.
+        Number of full-data ADMM iterations, default 10.
     data_fidelity : str
         "LS", "PWLS" or "SWLS"; weighted models require weights.
     initialisation : str, optional
@@ -887,19 +897,14 @@ def ADMM3d_tomobar(
         regularisation_half_precision,
         regularisation_options,
     )
-    detector_width = data.shape[2]
-    detector_pad = _resolve_detector_padding(detector_width, detector_pad)
-    # ADMM owns this compatibility policy; it is not part of common geometry.
-    if initialisation is not None and detector_pad > 0:
-        recon_size = detector_width + 2 * detector_pad
-
-    scan, grid, detector_pad = _build_reconstruction_geometry(
+    scan, grid, detector_pad, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
     with IterativeReconstructor(
         projection_geometry=scan,
         volume_geometry=grid,
         detector_padding=detector_pad,
+        output_shape=output_shape,
         device_index=gpu_id,
         backend="astra",
         num_subsets=1,
@@ -920,14 +925,23 @@ def ADMM3d_tomobar(
                     recon_mask_radius=recon_mask_radius,
                 )
         elif initialisation in ("CGLS", "SIRT"):
-            method = getattr(reconstructor, initialisation)
-            initialisation_vol = method(
-                data,
-                input_axes=input_data_axis_labels,
-                iterations=15 if initialisation == "CGLS" else 150,
-                nonnegativity=True,
-                recon_mask_radius=recon_mask_radius,
-            )
+            # Warm starts must retain the full working grid, before the main
+            # reconstructor applies its requested output crop.
+            with IterativeReconstructor(
+                projection_geometry=scan,
+                volume_geometry=grid,
+                detector_padding=detector_pad,
+                device_index=gpu_id,
+                backend="astra",
+                num_subsets=1,
+            ) as warm_reconstructor:
+                initialisation_vol = getattr(warm_reconstructor, initialisation)(
+                    data,
+                    input_axes=input_data_axis_labels,
+                    iterations=15 if initialisation == "CGLS" else 150,
+                    nonnegativity=True,
+                    recon_mask_radius=recon_mask_radius,
+                )
         reconstruction = reconstructor.ADMM(
             data,
             input_axes=input_data_axis_labels,
@@ -957,7 +971,7 @@ def OSEM3d_tomobar(
     center: Optional[float] = None,
     detector_pad: Union[bool, int] = False,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     iterations: int = 20,
     subsets_number: int = 12,
     regularisation_type: Literal[
@@ -986,10 +1000,12 @@ def OSEM3d_tomobar(
         Edge padding per detector side: False disables, True estimates,
         an integer specifies pixels. Does not itself enlarge the output.
     recon_size : int, optional
-        Slice width and height in pixels; None uses unpadded detector width.
+        Output slice width and height; None uses unpadded detector width.
+        With padding, the working width is max(recon_size, padded detector
+        width), and the result is centrally cropped to the requested size.
     recon_mask_radius : float, optional
         Positive circular-mask parameter: 1 is the inscribed circle, smaller
-        values mask more, None disables. Output shape is unchanged.
+        values mask more, None disables. Default is 2.0. Output shape is unchanged.
     iterations : int
         Outer iterations; each visits all interleaved subsets.
     subsets_number : int
@@ -1047,13 +1063,14 @@ def OSEM3d_tomobar(
         regularisation_half_precision,
         regularisation_options,
     )
-    scan, grid, detector_pad = _build_reconstruction_geometry(
+    scan, grid, detector_pad, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
     with IterativeReconstructor(
         projection_geometry=scan,
         volume_geometry=grid,
         detector_padding=detector_pad,
+        output_shape=output_shape,
         device_index=gpu_id,
         backend="astra",
         num_subsets=subsets_number,
@@ -1076,7 +1093,7 @@ def iterative_alignment(
     center: Optional[float] = None,
     detector_pad: Union[bool, int] = False,
     recon_size: Optional[int] = None,
-    recon_mask_radius: Optional[float] = 0.95,
+    recon_mask_radius: Optional[float] = 2.0,
     gpu_id: int = 0,
     *,
     iterations: int = 20,
@@ -1118,9 +1135,11 @@ def iterative_alignment(
         Edge padding per detector side: False disables, True estimates,
         an integer specifies pixels. Does not itself enlarge the output.
     recon_size : int, optional
-        Slice width and height in pixels; None uses unpadded detector width.
+        Output slice width and height; None uses unpadded detector width.
+        With padding, the working width is max(recon_size, padded detector
+        width), and the result is centrally cropped to the requested size.
     recon_mask_radius : float, optional
-        Positive output mask parameter; 1 is inscribed, None disables.
+        Positive output mask parameter; 1 is inscribed, None disables. Default is 2.0.
         Registration uses full-grid images before masking.
     gpu_id : int, optional
         CUDA device index. CuPy input must reside on this device.
@@ -1136,8 +1155,10 @@ def iterative_alignment(
     subsets_number : int, optional
         Subset count; Landweber/SIRT/CGLS require 1. ADMM uses all views.
     initial : numpy.ndarray or cupy.ndarray, optional
-        NumPy/CuPy warm start in (Y, detector row, X) order. None uses solver
-        defaults: ones for SIRT/OSEM, zeros otherwise.
+        NumPy/CuPy warm start with the requested output size, in
+        (Y, detector row, X) order. It is zero-padded onto an enlarged working
+        grid when needed. None uses solver defaults: ones for SIRT/OSEM,
+        zeros otherwise.
     detector_shifts : numpy.ndarray, optional
         Initial NumPy offsets, shape (views, 2), horizontal then vertical pixels.
         Geometry offsets have the opposite sign to measured image motion.
@@ -1155,7 +1176,7 @@ def iterative_alignment(
         "httomolibgpu": GPU registration; "skimage": CPU with per-view transfers.
     taper : bool, optional
         Apply a cosine edge taper for registration.
-    registration_sigma : float or sequence of float, optional
+    registration_sigma : float or list or tuple, optional
         Nonnegative Gaussian width in detector pixels for registration only;
         default 0 disables filtering. A sequence gives per-cycle widths, holding
         the last value thereafter; length must not exceed iterations.
@@ -1207,7 +1228,7 @@ def iterative_alignment(
     )
     if not isinstance(data, cp.ndarray):
         raise TypeError("data must be a CuPy array")
-    scan, grid, padding = _build_reconstruction_geometry(
+    scan, grid, padding, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
     if detector_shifts is not None:
@@ -1215,17 +1236,26 @@ def iterative_alignment(
     if initial is not None:
         if not isinstance(initial, (np.ndarray, cp.ndarray)):
             raise TypeError("initial must be a NumPy or CuPy array")
-        expected_shape = (grid.shape[1], grid.shape[0], grid.shape[2])
+        expected_shape = (output_shape[1], output_shape[0], output_shape[2])
         if initial.shape != expected_shape:
             raise ValueError(
                 f"initial must have shape {expected_shape} in (Y, detector row, X) order"
             )
         initial = initial.swapaxes(0, 1)
+        if grid.shape != output_shape:
+            widths = tuple(
+                ((working - output) // 2, (working - output + 1) // 2)
+                for working, output in zip(grid.shape, output_shape)
+            )
+            xp = np if isinstance(initial, np.ndarray) else cp
+            with cp.cuda.Device(gpu_id):
+                initial = xp.pad(initial, widths, mode="constant")
     with cp.cuda.Device(gpu_id):
         with IterativeReconstructor(
             projection_geometry=scan,
             volume_geometry=grid,
             detector_padding=padding,
+            output_shape=output_shape,
             device_index=gpu_id,
             backend="astra",
             num_subsets=subsets_number,
@@ -1322,6 +1352,24 @@ def _build_reconstruction_geometry(
     return scan, grid, padding
 
 
+def _build_iterative_reconstruction_geometry(
+    data_shape, angles, center=None, detector_pad=False, recon_size=None
+):
+    """Separate the padded working grid from the requested central output.
+
+    Edge-replicated measurements are fitted on at least the padded detector
+    width. Explicitly larger output grids are retained rather than shrunk.
+    Direct reconstruction keeps its independent geometry policy.
+    """
+    requested = data_shape[2] if recon_size is None else recon_size
+    padding = _resolve_detector_padding(data_shape[2], detector_pad)
+    working = max(requested, data_shape[2] + 2 * padding) if padding else requested
+    scan, grid, padding = _build_reconstruction_geometry(
+        data_shape, angles, center, padding, working
+    )
+    return scan, grid, padding, (data_shape[1], requested, requested)
+
+
 def _instantiate_direct_recon2d_class(
     data: np.ndarray,
     angles: np.ndarray,
@@ -1342,11 +1390,14 @@ def _instantiate_direct_recon2d_class(
     )
 
 
-def __estimate_detectorHoriz_padding(detX_size) -> int:
-    det_half = detX_size // 2
-    padded_value_exact = int(np.sqrt(2 * (det_half**2))) - det_half
-    padded_add_margin = padded_value_exact // 2
-    return padded_value_exact + padded_add_margin
+def __estimate_detectorHoriz_padding(detX_size: int) -> int:
+    """Pad each side to the square diagonal, with a 50% padding margin.
+
+    Round upwards only after applying the margin to preserve it for odd and
+    small detector widths. This is a width-based heuristic for reducing
+    boundary artefacts, not a guarantee for arbitrary reconstruction geometry.
+    """
+    return math.ceil(1.5 * (math.sqrt(2.0) - 1.0) * detX_size / 2.0)
 
 
 def __common_data_parameters_check(

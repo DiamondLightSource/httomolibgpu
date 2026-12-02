@@ -31,7 +31,10 @@ def real_cpu_geometry(monkeypatch):
     [
         (16, None, None, False, -0.5, 16, 0),
         (17, None, None, False, 0.0, 17, 0),
-        (16, 7.25, 12, True, 0.25, 12, 4),
+        (16, 7.25, 12, True, 0.25, 12, 5),
+        (8, None, None, True, -0.5, 8, 3),
+        (9, None, None, True, 0.0, 9, 3),
+        (2048, None, None, True, -0.5, 2048, 637),
         (17, 7.25, 13, 2, 0.75, 13, 2),
     ],
 )
@@ -64,3 +67,17 @@ def test_geometry_requires_supported_dimension():
         algorithm._build_reconstruction_geometry(
             (3, 2, 16), np.arange(3.0), dimensions=4
         )
+
+
+@pytest.mark.parametrize("padding", [False, 3, True])
+@pytest.mark.parametrize("width,requested", [(16, None), (17, 12), (16, 40)])
+def test_iterative_working_grid_and_output_crop(padding, width, requested):
+    scan, grid, pixels, output = algorithm._build_iterative_reconstruction_geometry(
+        (5, 3, width), np.arange(5.0), detector_pad=padding, recon_size=requested
+    )
+    size = width if requested is None else requested
+    assert output == (3, size, size)
+    assert scan.detector_shape == (3, width)
+    expected = max(size, width + 2 * pixels) if pixels else size
+    assert grid.shape == (3, expected, expected)
+    assert grid.shape[1] >= output[1]

@@ -11,25 +11,31 @@ It is particularly effective for high-quality, 3D imaging from sparse-view or lo
 back-projection (FBP) produce severe artifacts. It can also employ various regularisation :cite:`kazantsev2019ccpi` models to suppress the noise.
 There are few types of regularisation that can be used, please see method's API :func:`httomolibgpu.recon.algorithm.ADMM3d_tomobar`.
 
+When ``detector_pad`` is enabled, reconstruction uses a working width of
+``max(requested output width, padded detector width)``. The result is centrally
+cropped to ``recon_size``, or to the original detector width when it is omitted.
+Masking is applied on the working grid before cropping. ADMM warm starts also
+use the full working grid and do not change the requested output size.
+
 **Where and how to use it:**
 
 When the data is highly inaccurate,  noisy, incomplete, or limited-angle data. Due to added regularisation, the quality of ADMM reconstruction  is expected to be better than other classical methods, such as,
 :ref:`method_CGLS3d_tomobar` or :ref:`method_SIRT3d_tomobar`.
 
-ADMM always uses the full dataset. ``data_solver="linearised"`` preserves the
-existing default; select ``data_solver="cg"`` with ``cg_iterations`` and
-``cg_tolerance`` to control the inner data solve. The public penalty and
+ADMM always uses the full dataset. The default ``data_solver="cg"`` uses
+conjugate gradients, with ``cg_iterations`` and ``cg_tolerance`` controlling
+the inner data solve. Select ``data_solver="linearised"`` for one gradient
+step per outer iteration. The public penalty and
 relaxation names are now ``rho`` and ``relaxation``.
 
 For weighted objectives, select ``data_fidelity="PWLS"`` or ``"SWLS"`` and pass
 ``weights`` in the same shape and axis order as the input projections. SWLS
 also accepts ``beta_swls``. ToMoBAR owns preparation and normalisation of the
-weights. The defaults for iterations, initialisation and regularisation are
-unchanged.
+weights. The default is 10 outer ADMM iterations.
 
 **What are the adjustable parameters:**
 
-* :code:`iterations` controls the number of full-data ADMM updates. Choose it by checking image quality and convergence.
+* :code:`iterations` controls the number of full-data ADMM updates (default 10). Choose it by checking image quality and convergence.
 
 
 * :code:`initialisation` Initialise ADMM iterations using another reconstruction algorithm, like FBP, for instance. A so-called warm-start. Usually helps significantly to reduce the number of iterations. However, for very noisy, undersampled data it is recommended to use 'CGLS' as initialisation to avoid boosting up the noise and artifacts of the FBP reconstruction.
