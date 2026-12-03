@@ -85,6 +85,14 @@ Inputs and outputs
 * **Output:** A new C-contiguous ``float32`` CuPy volume in ``(Y, detector row, X)`` order. Output width and height follow ``recon_size`` and the method-specific sizing rules.
 * **Input changes:** The wrappers return a separate volume without in-place preprocessing of the supplied projections.
 
+Memory behaviour
+----------------
+
+The wrapper releases cached FFT plans and unused CuPy pool blocks during
+filtering and before backprojection, leaving space for ASTRA's native projection
+texture. Repeated calls may repeat FFT setup. ASTRA allocation failures propagate
+as exceptions through the checked ToMoBAR projector path.
+
 API reference
 -------------
 

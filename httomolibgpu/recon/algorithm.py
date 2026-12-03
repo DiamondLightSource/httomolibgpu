@@ -43,6 +43,7 @@
 from __future__ import annotations
 
 import math
+import logging
 from dataclasses import replace
 from typing import Literal, Optional, Tuple, Type, Union
 
@@ -283,6 +284,7 @@ def FBP3d_tomobar(
             cutoff_freq=filter_freq_cutoff,
             recon_mask_radius=recon_mask_radius,
             input_axes=input_data_axis_labels,
+            clear_gpu_cache=True,
         )
     cp._default_memory_pool.free_all_blocks()
     return cp.require(cp.swapaxes(reconstruction, 0, 1), requirements="C")
@@ -1349,6 +1351,12 @@ def _build_reconstruction_geometry(
         grid = Volume2DGeometry(shape=(recon_size, recon_size))
     else:
         raise ValueError("dimensions must be 2 or 3")
+    logging.getLogger(__name__).info(
+        "Detector padding: %d pixels per side; detector width: %d -> %d.",
+        padding,
+        detector_width,
+        detector_width + 2 * padding,
+    )
     return scan, grid, padding
 
 

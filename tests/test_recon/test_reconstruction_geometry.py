@@ -81,3 +81,13 @@ def test_iterative_working_grid_and_output_crop(padding, width, requested):
     expected = max(size, width + 2 * pixels) if pixels else size
     assert grid.shape == (3, expected, expected)
     assert grid.shape[1] >= output[1]
+
+
+@pytest.mark.parametrize("padding,expected", [(False, 0), (True, 796), (100, 100)])
+def test_geometry_logs_resolved_padding(caplog, padding, expected):
+    with caplog.at_level("INFO", logger="httomolibgpu.recon.algorithm"):
+        algorithm._build_reconstruction_geometry(
+            (3, 2, 2560), np.arange(3.0), detector_pad=padding
+        )
+    assert f"Detector padding: {expected} pixels per side" in caplog.text
+    assert f"detector width: 2560 -> {2560 + 2 * expected}." in caplog.text
