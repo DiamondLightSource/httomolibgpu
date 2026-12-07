@@ -39,6 +39,7 @@ dynamic = ["version"]
 dependencies = [
     "cupy>=14.2",
     "astra-toolbox>=2.5",
+    "nvmath-python",
     "nvtx",
     "numpy>=2.4,<3",
     "scipy",
