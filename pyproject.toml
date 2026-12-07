@@ -57,7 +57,7 @@ dev = [
   "pytest-xdist",
   "pytest-benchmark",
   "ruff==0.15.0",
-  "black==26.1.0",
+  "black==26.10.1",
   "imageio",
   "h5py",
   "pre-commit==4.5.1",
@@ -106,7 +106,7 @@ ignore_missing_imports = true
 [tool.black]
 line-length = 88
 target-version = ["py312"]
-required-version = "26.1.0"
+required-version = "26.10.1"
 include = '\.pyi?$'
 force-exclude = '/(build|dist|\.virtual_documents|\.vscode|bin|Zenodo)/'
 
