@@ -32,40 +32,44 @@
 
 """
 
+from __future__ import annotations
+
+from typing import Literal, Optional, Tuple, Union
+
 import numpy as np
-import nvmath
 import pywt
+
 from httomolibgpu import cupywrapper
+from httomolibgpu.cuda_kernels import load_cuda_module
 from httomolibgpu.misc.sorting import argsort_with_reverse
+from httomolibgpu.misc.utils import (
+    __check_if_data_3D_array,
+    __check_if_data_correct_type,
+    __check_if_positive_nonzero,
+    __check_variable_type,
+)
 
 cp = cupywrapper.cp
 cupy_run = cupywrapper.cupy_run
 
-from unittest.mock import Mock
-
-from tomobar.supp.memory_estimator_helpers import DeviceMemStack
 
 if cupy_run:
-    from cupyx.scipy.ndimage import median_filter, binary_dilation, uniform_filter1d
-    from cupyx.scipy.fft import fft2, ifft2, fftshift
+    from cupyx.scipy.fft import fft2, fftshift, ifft2
     from cupyx.scipy.fftpack import get_fft_plan
-    from httomolibgpu.cuda_kernels import load_cuda_module
+    from cupyx.scipy.ndimage import binary_dilation, median_filter, uniform_filter1d
+    from tomobar.reconstruction.memory import DeviceMemStack
+    import nvmath
 else:
-    median_filter = Mock()
-    binary_dilation = Mock()
-    uniform_filter1d = Mock()
-    fft2 = Mock()
-    ifft2 = Mock()
-    fftshift = Mock()
+    DeviceMemStack = cupywrapper._UnavailableGPU("DeviceMemStack")
+    median_filter = cupywrapper._UnavailableGPU("median_filter")
+    binary_dilation = cupywrapper._UnavailableGPU("binary_dilation")
+    uniform_filter1d = cupywrapper._UnavailableGPU("uniform_filter1d")
+    fft2 = cupywrapper._UnavailableGPU("fft2")
+    ifft2 = cupywrapper._UnavailableGPU("ifft2")
+    fftshift = cupywrapper._UnavailableGPU("fftshift")
+    get_fft_plan = cupywrapper._UnavailableGPU("get_fft_plan")
+    nvmath = cupywrapper._UnavailableGPU("nvmath")
 
-from typing import Optional, Tuple, Union, Literal
-
-from httomolibgpu.misc.utils import (
-    __check_variable_type,
-    __check_if_data_3D_array,
-    __check_if_data_correct_type,
-    __check_if_positive_nonzero,
-)
 
 __all__ = [
     "remove_stripe_based_sorting",
@@ -92,7 +96,7 @@ def remove_stripe_based_sorting(
 
     Parameters
     ----------
-    data : ndarray
+    data : cupy.ndarray or numpy.ndarray
         3D tomographic data as a CuPy or NumPy array.
     size : int, optional
         Window size of the median filter. When None, size is estimated based on the input data size
@@ -101,10 +105,11 @@ def remove_stripe_based_sorting(
 
     Returns
     -------
-    ndarray
+    cupy.ndarray or numpy.ndarray
         Corrected 3D tomographic data as a CuPy or NumPy array.
 
     """
+    cupywrapper.require_gpu("remove_stripe_based_sorting")
     ### Data and parameters checks ###
     methods_name = "remove_stripe_based_sorting"
     __check_if_data_3D_array(data, methods_name)
@@ -155,7 +160,7 @@ def remove_stripe_ti(
 
     Parameters
     ----------
-    data : ndarray
+    data : cupy.ndarray or numpy.ndarray
         3D stack of projections as a CuPy array.
     beta : float, int
         filter parameter, lower values increase the filter strength.
@@ -163,9 +168,10 @@ def remove_stripe_ti(
 
     Returns
     -------
-    ndarray
+    cupy.ndarray or numpy.ndarray
         3D array of de-striped projections.
     """
+    cupywrapper.require_gpu("remove_stripe_ti")
     ### Data and parameters checks ###
     methods_name = "remove_stripe_ti"
     __check_if_data_3D_array(data, methods_name)
@@ -253,8 +259,10 @@ def _mypad(
     # Vertical only
     if pad[0] == 0 and pad[1] == 0:
         m1, m2 = pad[2], pad[3]
-        l = x.shape[-2] if not mem_stack else x[-2]
-        xe = _reflect(np.arange(-m1, l + m2, dtype="int32"), -0.5, l - 0.5)
+        axis_length = x.shape[-2] if not mem_stack else x[-2]
+        xe = _reflect(
+            np.arange(-m1, axis_length + m2, dtype="int32"), -0.5, axis_length - 0.5
+        )
         if mem_stack:
             ret_shape = [x[0], x[1], xe.size, x[3]]
             mem_stack.malloc(np.prod(ret_shape) * np.float32().itemsize)
@@ -263,8 +271,10 @@ def _mypad(
     # horizontal only
     elif pad[2] == 0 and pad[3] == 0:
         m1, m2 = pad[0], pad[1]
-        l = x.shape[-1] if not mem_stack else x[-1]
-        xe = _reflect(np.arange(-m1, l + m2, dtype="int32"), -0.5, l - 0.5)
+        axis_length = x.shape[-1] if not mem_stack else x[-1]
+        xe = _reflect(
+            np.arange(-m1, axis_length + m2, dtype="int32"), -0.5, axis_length - 0.5
+        )
         if mem_stack:
             ret_shape = [x[0], x[1], x[2], xe.size]
             mem_stack.malloc(np.prod(ret_shape) * np.float32().itemsize)
@@ -676,7 +686,7 @@ def remove_stripe_fw(
 
     Parameters
     ----------
-    data : ndarray
+    data : cp.ndarray
         3D tomographic data as a CuPy array.
     sigma : float, int
         Damping parameter in Fourier space.
@@ -684,14 +694,15 @@ def remove_stripe_fw(
         Type of the wavelet filter: select from 'db5', 'db7', 'haar', 'sym5', 'sym16' 'bior4.4'. See more in PyWavelets documentation.
     level : int, optional
         Number of discrete wavelet transform levels.
-    calc_peak_gpu_mem: bool:
+    calc_peak_gpu_mem: bool
         Parameter to support memory estimation in HTTomo. Irrelevant to the method itself and can be ignored by user.
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Stripe-corrected 3D tomographic data as a CuPy array.
     """
+    cupywrapper.require_gpu("remove_stripe_fw")
     ### Data and parameters checks ###
     methods_name = "remove_stripe_fw"
     if not calc_peak_gpu_mem:
@@ -735,7 +746,6 @@ def remove_stripe_fw(
         mem_stack.malloc(np.prod(sli_shape) * np.float32().itemsize)
 
         cc = []
-        fcV_bytes = None
         ifft_out_bytes = None
 
         fft_cache = {}
@@ -763,8 +773,12 @@ def remove_stripe_fw(
                 )
                 if cache_key not in fft_cache:
                     fft_plan_size = nvmath.fft.estimate_workspace_size(cache_key)
-                    fft_cache[cache_key] = fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize
-                    mem_stack.malloc(fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize)
+                    fft_cache[cache_key] = (
+                        fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize
+                    )
+                    mem_stack.malloc(
+                        fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize
+                    )
                 else:
                     mem_stack.malloc(np.prod(fcV_shape) * np.complex64().itemsize)
 
@@ -920,26 +934,27 @@ def remove_all_stripe(
 
     Parameters
     ----------
-    data : ndarray
+    data : cp.ndarray
         3D tomographic data as a CuPy array.
     snr  : float, int
         Ratio used to locate large stripes.
         Greater is less sensitive.
-    la_size : int,
+    la_size : int
         Window size of the median filter to remove large stripes.
-    sm_size : int,
+    sm_size : int
         Window size of the median filter to remove small-to-medium stripes.
-    dim : {1, 2},
+    dim : {1, 2}
         Dimension of the window.
-    normalize : bool,
+    normalize : bool
         Controls whether to normalize while removing large stripes
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Corrected 3D tomographic data as a CuPy or NumPy array.
 
     """
+    cupywrapper.require_gpu("remove_all_stripe")
 
     ### Data and parameters checks ###
     methods_name = "remove_all_stripe"
@@ -978,7 +993,7 @@ def _mpolyfit(x, y):
 
 def _detect_stripe(listdata, snr):
     """
-    Algorithm 4 in :cite:`Vo:18`. Used to locate stripes.
+    Algorithm 4 in :cite:`vo2018superior`. Used to locate stripes.
     """
 
     numdata = len(listdata)
@@ -1112,6 +1127,7 @@ def raven_filter(
         If the input array is not three dimensional or float32, or a parameter
         has an invalid type or range.
     """
+    cupywrapper.require_gpu("raven_filter")
     ### Data and parameters checks ###
     methods_name = "raven_filter"
     __check_if_data_3D_array(data, methods_name)

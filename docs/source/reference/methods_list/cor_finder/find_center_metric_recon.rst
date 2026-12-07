@@ -13,6 +13,12 @@ The optimal centre of rotation is found by minimising a metric of the reconstruc
 
 where :math:`\mathcal{C}` is the set of candidate centres and :math:`M` is an image-quality metric.
 
+.. note:: The current implementation selects the minimum for every metric,
+   including ``sharpness``. The Laplacian-variance helper itself reports larger
+   values for sharper images; this search therefore does not maximise that
+   sharpness score. Inspect candidate reconstructions and the score curve
+   before interpreting the selected centre.
+
 The choice of metric is important because different metrics respond differently to noise, background, contrast, and reconstruction artefacts. It is therefore useful to compare several metrics rather than relying on a single measure.
 
 
@@ -43,6 +49,8 @@ The most important ones are:
 
 * :code:`reconstruction_method` is set to :code:`'LPRec3d_tomobar'` by default, however the iterative methods such as :code:`'SIRT3d_tomobar'`, :code:`'CGLS3d_tomobar'` are also available. In some cases (especially limited angle data) the iterative methods can provide better results than the default direct methods. Set :code:`gaussian_filter_sigma = None` if iterative methods are enabled.
 
+* :code:`recon_iterations` controls the iterations for each candidate centre when using an iterative reconstruction method. If omitted or set to :code:`None`, SIRT uses 100 iterations and CGLS uses 15. An explicit integer overrides the corresponding default.
+
 * :code:`cor_initialisation_value` is the initial guess of the centre of rotation. The search for the optimal CoR will be performed in the range :code:`[cor_initialisation_value - cor_search_range, cor_initialisation_value + cor_search_range]`. The default value is set to :code:`None`, which means that the initialisation value will be set to the middle of the detector.
 
 * :code:`squared_mask_x_y_size` is a very important parameter as it defines the squared mask that is applied to the reconstructed image BEFORE computing the metric. The mask can be placed in any position on the reconstructed image. Very frequently, the optimal location of the mask leads to optimal performance of the estimation. However, placing the mask on the ring/streak artifacts or at the edge of the reconstruction leads to incorrect results.
@@ -69,3 +77,15 @@ In this example we demonstrate how the choice of smoothing can affect the perfor
       - .. figure:: ../../../_static/figures/center_find/find_center_entropy_1253_smoothing3.jpg
 
            :code:`metric_type = entropy`, :code:`squared_mask_x_y_size = None` (center), :code:`gaussian_filter_sigma = 3`. Correct CoR found as the masked image is smoothed.
+
+Inputs and outputs
+------------------
+
+* **Input:** A ``float32`` CuPy projection stack in 3D ``(angles, detector rows, detector columns)`` order and NumPy angles in radians.
+* **Output:** A scalar rotation-centre coordinate in detector pixels.
+* **Input changes:** The input is sliced for candidate reconstructions without in-place preprocessing.
+
+API reference
+-------------
+
+:func:`httomolibgpu.recon.rotation.find_center_metric_recon` — signature, input/output types and full parameter details.

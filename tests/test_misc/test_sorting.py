@@ -142,3 +142,9 @@ class TestArgsortErrors:
         data = cp.array([[1, 2], [3, 4]])
         with pytest.raises(ValueError):
             argsort_with_reverse(data, axis=2)
+
+
+@pytest.mark.parametrize("shape,axis", [((3,), -2), ((2, 3), -3), ((2, 3), -4)])
+def test_sorting_rejects_axes_below_the_negative_limit(shape, axis):
+    with pytest.raises(ValueError, match="invalid axis"):
+        argsort_with_reverse(cp.zeros(shape), axis=axis)

@@ -132,3 +132,65 @@ def test_data_infsnans_checker():
     )
     assert _data_output.dtype == _data_input.dtype
     assert _data_output.shape == (10, 10, 10)
+
+
+@pytest.mark.parametrize(
+    "selection",
+    [
+        lambda data: data[:, 1:3, :],
+        lambda data: data[:, :, ::2],
+        lambda data: data[::-1, :, ::-1],
+        lambda data: data.transpose(2, 1, 0),
+        lambda data: data[0, :, ::2],
+    ],
+    ids=["cropped-rows", "stepped-columns", "reversed", "transposed", "2d-view"],
+)
+def test_data_checker_cleans_only_the_supplied_view(selection, ensure_clean_memory):
+    host = np.arange(96, dtype=np.float32).reshape(3, 4, 8)
+    host[0, 3, 0] = np.nan
+    host[1, 1, 0] = np.inf
+    host[2, 2, 2] = -np.inf
+    expected = host.copy()
+    expected_view = selection(expected)
+    expected_view[...] = np.nan_to_num(expected_view, nan=0, posinf=0, neginf=0)
+    parent = cp.asarray(host)
+    view = selection(parent)
+    assert not view.flags.c_contiguous
+
+    result = data_checker(view, verbosity=False)
+
+    assert result is view
+    assert_equal(parent.get(), expected)
+
+
+def test_data_checker_flag_matches_the_cuda_int_pointer(
+    monkeypatch, ensure_clean_memory
+):
+    from httomolibgpu.misc import utils
+
+    load_module = utils.load_cuda_module
+    checked = []
+
+    def checked_module(name):
+        module = load_module(name)
+
+        class CheckedModule:
+            def get_function(self, name):
+                kernel = module.get_function(name)
+
+                def launch(grid, block, arguments):
+                    flag = arguments[-1]
+                    # The CUDA signature is int*: a byte array would be overwritten.
+                    assert flag.dtype == cp.int32 and flag.size == 1
+                    checked.append(True)
+                    kernel(grid, block, arguments)
+
+                return launch
+
+        return CheckedModule()
+
+    monkeypatch.setattr(utils, "load_cuda_module", checked_module)
+    data = cp.array([[[np.nan, np.inf, -np.inf, 3]]], dtype=cp.float32)
+    data_checker(data, verbosity=False)
+    assert checked == [True]
+    assert_equal(data.get(), [[[0, 0, 0, 3]]])

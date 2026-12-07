@@ -28,27 +28,29 @@
 
 """
 
+from __future__ import annotations
+
+from typing import Literal, Union
+
 import numpy as np
+
 from httomolibgpu import cupywrapper
+from httomolibgpu.misc.utils import (
+    __check_if_data_3D_array,
+    __check_if_data_correct_type,
+    __check_if_positive_nonzero,
+    __check_variable_type,
+)
 
 cp = cupywrapper.cp
 cupy_run = cupywrapper.cupy_run
 
-from unittest.mock import Mock
 
 if cupy_run:
     from cupyx.scipy.interpolate import interpn
 else:
-    interpn = Mock()
+    interpn = cupywrapper._UnavailableGPU("interpn")
 
-from typing import Literal, Union
-
-from httomolibgpu.misc.utils import (
-    __check_variable_type,
-    __check_if_data_3D_array,
-    __check_if_data_correct_type,
-    __check_if_positive_nonzero,
-)
 
 __all__ = [
     "sino_360_to_180",
@@ -71,9 +73,9 @@ def sino_360_to_180(
     ----------
     data : cp.ndarray
         Input 3D data.
-    overlap : float,int
+    overlap : float or int
         Overlapping number of pixels. Floats will be converted to integers.
-    side : string
+    side : str
         'left' if rotation center is close to the left of the
         field-of-view, 'right' otherwise.
     Returns
@@ -183,7 +185,9 @@ def data_resampler(
     data : cp.ndarray
         3d cupy array.
     newshape : list
-        2d list that defines the 2D slice shape of new shape data.
+        Two positive integer sizes for the resampled axes, in input axis order.
+        The first and last output samples align with the input endpoints.
+        A size of one selects the first input sample on that axis.
     axis : int, optional
         Axis along which the scaling is applied. Defaults to 1.
     interpolation : str, optional
@@ -191,13 +195,16 @@ def data_resampler(
         "nearest", "slinear", "cubic", "quintic" and "pchip".
 
     Raises
-    ----------
-        ValueError: When data is not 3D
+    ------
+    ValueError
+        If data is not 3D.
 
     Returns
     -------
-        cp.ndarray: Up/Down-scaled 3D cupy array
+    cp.ndarray
+        Resampled 3D array, with the selected axis length unchanged.
     """
+    cupywrapper.require_gpu("data_resampler")
 
     ### Data and parameters checks ###
     methods_name = "data_resampler"
@@ -206,6 +213,13 @@ def data_resampler(
         data, accepted_type=["float32", "uint16"], methods_name=methods_name
     )
     __check_variable_type(newshape, [list], "newshape", [], methods_name)
+    if len(newshape) != 2 or any(
+        isinstance(size, (bool, np.bool_))
+        or not isinstance(size, (int, np.integer))
+        or size <= 0
+        for size in newshape
+    ):
+        raise ValueError("newshape must contain two positive integer sizes")
     __check_variable_type(axis, [int], "axis", [0, 1, 2], methods_name)
     __check_variable_type(
         interpolation,
@@ -226,41 +240,22 @@ def data_resampler(
     N, M, Z = cp.shape(data)
 
     if axis == 0:
-        xaxis = cp.arange(M) - M / 2
-        yaxis = cp.arange(Z) - Z / 2
-        step_x = M / newshape[0]
-        step_y = Z / newshape[1]
+        xaxis = cp.arange(M, dtype=cp.float32)
+        yaxis = cp.arange(Z, dtype=cp.float32)
         scaled_data = cp.empty((N, newshape[0], newshape[1]), dtype=cp.float32)
     if axis == 1:
-        xaxis = cp.arange(N) - N / 2
-        yaxis = cp.arange(Z) - Z / 2
-        step_x = N / newshape[0]
-        step_y = Z / newshape[1]
+        xaxis = cp.arange(N, dtype=cp.float32)
+        yaxis = cp.arange(Z, dtype=cp.float32)
         scaled_data = cp.empty((newshape[0], M, newshape[1]), dtype=cp.float32)
     if axis == 2:
-        xaxis = cp.arange(N) - N / 2
-        yaxis = cp.arange(M) - M / 2
-        step_x = N / newshape[0]
-        step_y = M / newshape[1]
+        xaxis = cp.arange(N, dtype=cp.float32)
+        yaxis = cp.arange(M, dtype=cp.float32)
         scaled_data = cp.empty((newshape[0], newshape[1], Z), dtype=cp.float32)
 
     points = (xaxis, yaxis)
 
-    scale_x = 2 / step_x
-    scale_y = 2 / step_y
-
-    y1 = np.linspace(
-        -newshape[0] / scale_x,
-        newshape[0] / scale_x - step_x,
-        num=newshape[0],
-        endpoint=False,
-    ).astype(np.float32)
-    x1 = np.linspace(
-        -newshape[1] / scale_y,
-        newshape[1] / scale_y - step_y,
-        num=newshape[1],
-        endpoint=False,
-    ).astype(np.float32)
+    y1 = np.linspace(0, len(xaxis) - 1, num=newshape[0], dtype=np.float32)
+    x1 = np.linspace(0, len(yaxis) - 1, num=newshape[1], dtype=np.float32)
 
     xi_mesh = np.meshgrid(x1, y1)
     xi = np.empty((2, newshape[0], newshape[1]), dtype=np.float32)
@@ -331,12 +326,14 @@ def average_projection_frames(
         to average every (defined by the provided factor) consecutive projections into one effective projection.
 
     Raises
-    ----------
-        ValueError: When data is not 3D
+    ------
+    ValueError
+        If data is not 3D.
 
     Returns
     -------
-        cp.ndarray: 3D cupy array with averaged projection data
+    cp.ndarray
+        Projection stack with consecutive angular frames averaged in groups.
     """
 
     ### Data and parameters checks ###

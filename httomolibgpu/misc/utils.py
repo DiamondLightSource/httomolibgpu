@@ -20,20 +20,17 @@
 # ---------------------------------------------------------------------------
 """Various utilities for data inspection and correction"""
 
-import numpy as np
+from __future__ import annotations
+
 from numbers import Integral, Real
-from httomolibgpu import cupywrapper
 from typing import Optional
 
+import numpy as np
+
+from httomolibgpu import cupywrapper
+from httomolibgpu.cuda_kernels import load_cuda_module
+
 cp = cupywrapper.cp
-cupy_run = cupywrapper.cupy_run
-
-from unittest.mock import Mock
-
-if cupy_run:
-    from httomolibgpu.cuda_kernels import load_cuda_module
-else:
-    load_cuda_module = Mock()
 
 
 __all__ = [
@@ -58,16 +55,17 @@ def data_checker(
     infsnans_correct: bool
         Perform correction of NaNs and Infs if they are present in the data.
     zeros_warning: bool
-        Count the number of zeros in the data and produce a warning if more half of the data are zeros.
+        Currently unused; the zero-content check is disabled.
     verbosity : bool
         Print the warnings.
-    data_to_method_name : str, optional.
+    data_to_method_name : str, optional
         Method's name the output of which is tested. This is tailored for printing purposes when the method runs in HTTomo.
 
     Returns
     -------
     cp.ndarray
-        Returns corrected CuPy array.
+        Returns the supplied CuPy array, corrected in place. Sliced and
+        transposed views modify only their selected elements.
     """
     if data.dtype not in ["uint16", "float32"]:
         raise ValueError(
@@ -116,7 +114,9 @@ def __naninfs_check(
     else:
         dz, dy, dx = data.shape
 
-    present_nans_infs = cp.zeros(shape=(1)).astype(cp.uint8)
+    # Match the CUDA int* flag and use contiguous storage for the raw kernel.
+    present_nans_infs = cp.zeros(1, dtype=cp.int32)
+    working_data = cp.ascontiguousarray(data)
 
     block_x = 128
     # setting grid/block parameters
@@ -125,7 +125,7 @@ def __naninfs_check(
     grid_y = dy
     grid_z = dz
     grid_dims = (grid_x, grid_y, grid_z)
-    params = (data, dz, dy, dx, present_nans_infs)
+    params = (working_data, dz, dy, dx, present_nans_infs)
 
     kernel_name = "remove_nan_inf_{0}".format(
         "float" if input_type == "float32" else "unsigned_short"
@@ -134,6 +134,9 @@ def __naninfs_check(
     module = load_cuda_module("remove_nan_inf")
     remove_nan_inf_kernel = module.get_function(kernel_name)
     remove_nan_inf_kernel(grid_dims, block_dims, params)
+
+    if working_data is not data:
+        data[...] = working_data
 
     if present_nans_infs[0].get() == 1:
         present_nans_infs_b = True

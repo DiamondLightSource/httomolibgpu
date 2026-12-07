@@ -11,6 +11,12 @@ The algorithm aims to solve the system of normal equations :math:`\mathbf{A}^{\i
 and :math:`\mathbf{A}^{\intercal}` is the transpose (back-projection) operator.
 
 
+When ``detector_pad`` is enabled, reconstruction uses a working width of
+``max(requested output width, padded detector width)``. The result is centrally
+cropped to ``recon_size``, or to the original detector width when it is omitted.
+Masking is applied on the working grid before cropping. ADMM warm starts also
+use the full working grid and do not change the requested output size.
+
 **Where and how to use it:**
 
 When the tomographic data is noisy, incomplete, or/and it is the limited-angle data. CGLS is more efficient and accurate than classical iterative methods but requires careful handling of the number of iterations to avoid amplifying noise (method's divergence).
@@ -48,3 +54,23 @@ Normally, noise amplification or overfitting can happen when too many iterations
    :alt: CGLS rec
 
    CGLS reconstruction with :code:`iterations=15` and :code:`nonnegativity=True`.
+
+Validation examples and images
+------------------------------
+
+See the saved reconstruction images, processing settings and dataset details
+in the following validation notebooks:
+
+* :doc:`CGLS · K11 dataset 2 <../../../validation/reconstruction/iterative/cgls3d_k11_dataset2>`
+
+Inputs and outputs
+------------------
+
+* **Input:** CuPy projections in 3D ``(angles, detector rows, detector columns)``, ``float32`` or ``uint16``, plus a one-dimensional NumPy angle array in radians. All reconstruction methods require CUDA, including the NumPy-input FBP2D wrapper.
+* **Output:** A new C-contiguous ``float32`` CuPy volume in ``(Y, detector row, X)`` order. Output width and height follow ``recon_size`` and the method-specific sizing rules.
+* **Input changes:** The wrappers return a separate volume without in-place preprocessing of the supplied projections.
+
+API reference
+-------------
+
+:func:`httomolibgpu.recon.algorithm.CGLS3d_tomobar` — signature, input/output types and full parameter details.

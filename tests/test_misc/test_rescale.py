@@ -137,3 +137,60 @@ def test_rescale_performance():
     duration_ms = float(time.perf_counter_ns() - start) * 1e-6 / 20
 
     assert "performance in ms" == duration_ms
+
+
+@pytest.mark.parametrize("bits", [8, 16])
+@pytest.mark.parametrize("bad_value", [np.nan, np.inf, -np.inf])
+@pytest.mark.parametrize("finite_values", [[0, 1, 2], [10, 20, 30], [-3, -2, -1]])
+def test_rescale_cleans_nonfinite_values_before_computing_range(
+    bits, bad_value, finite_values, ensure_clean_memory
+):
+    host = np.array([*finite_values, bad_value], dtype=np.float32).reshape(1, 1, 4)
+    data = cp.asarray(host)
+    clean = np.array([*finite_values, 0], dtype=np.float32).reshape(1, 1, 4)
+    expected = rescale_to_int(cp.asarray(clean), bits=bits)
+
+    result = rescale_to_int(data, bits=bits)
+
+    np.testing.assert_array_equal(result.get(), expected.get())
+    assert np.unique(result.get()).size > 1
+    np.testing.assert_array_equal(data.get(), host)
+
+
+def test_rescale_all_nonfinite_values_returns_zeros(ensure_clean_memory):
+    data = cp.array([[[np.nan, np.inf, -np.inf]]], dtype=cp.float32)
+    result = rescale_to_int(data)
+    np.testing.assert_array_equal(result.get(), [[[0, 0, 0]]])
+
+
+def test_rescale_with_global_range_keeps_the_same_nonfinite_policy(ensure_clean_memory):
+    data = cp.array([[[10, 20, np.nan, np.inf]]], dtype=cp.float32)
+    result = rescale_to_int(data, glob_stats=(0, 20, 30, 4))
+    np.testing.assert_array_equal(result.get(), [[[127, 255, 0, 0]]])
+
+
+@pytest.mark.parametrize(
+    "stats",
+    [
+        (np.nan, 2, 3, 3),
+        (0, np.inf, 3, 3),
+        (-np.inf, 2, 3, 3),
+        (2, 0, 3, 3),
+        (),
+        (0,),
+        (0, 2, 3),
+        (0, 2, 3, 3, 0),
+        ("zero", 2, 3, 3),
+        (False, 2, 3, 3),
+    ],
+)
+def test_rescale_rejects_invalid_global_bounds(stats):
+    with pytest.raises(ValueError, match="glob_stats"):
+        rescale_to_int(cp.array([0, 1, 2], dtype=cp.float32), glob_stats=stats)
+
+
+def test_rescale_accepts_a_constant_global_range():
+    result = rescale_to_int(
+        cp.full((2, 3), 5, dtype=cp.float32), glob_stats=(5, 5, 30, 6)
+    )
+    np.testing.assert_array_equal(result.get(), np.zeros((2, 3), dtype=np.uint8))

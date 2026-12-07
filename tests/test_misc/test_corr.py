@@ -125,3 +125,33 @@ def test_remove_outlier3d(data):
         == np.float32
     )
     assert filtered_data.flags.c_contiguous
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.uint16])
+@pytest.mark.parametrize(
+    "selection",
+    [
+        lambda data: data[:, 1:6, :],
+        lambda data: data[:, :, ::2],
+        lambda data: data[::-1, :, ::-1],
+        lambda data: data.transpose(2, 1, 0),
+    ],
+    ids=["cropped-rows", "stepped-columns", "reversed", "transposed"],
+)
+@pytest.mark.parametrize("filter_function", [median_filter, remove_outlier])
+def test_filters_handle_views_without_changing_the_input(
+    dtype, selection, filter_function, ensure_clean_memory
+):
+    host = np.arange(5 * 7 * 8, dtype=dtype).reshape(5, 7, 8)
+    parent = cp.asarray(host)
+    view = selection(parent)
+    assert not view.flags.c_contiguous
+    options = {"dif": 10} if filter_function is remove_outlier else {}
+    expected = filter_function(cp.ascontiguousarray(view), kernel_size=3, **options)
+
+    result = filter_function(view, kernel_size=3, **options)
+
+    assert_equal(result.get(), expected.get())
+    assert result.dtype == dtype
+    assert result.flags.c_contiguous
+    assert_equal(parent.get(), host)

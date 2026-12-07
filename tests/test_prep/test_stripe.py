@@ -91,6 +91,7 @@ def ensure_clean_memory():
     cache = cp.fft.config.get_plan_cache()
     cache.clear()
 
+
 @pytest.mark.parametrize("wname", ["haar", "db4", "sym5", "sym16", "bior4.4"])
 @pytest.mark.parametrize("slices", [3, 7, 32, 61, 109, 120, 150])
 @pytest.mark.parametrize("level", [None, 1, 3, 11])

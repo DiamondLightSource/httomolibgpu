@@ -1,3 +1,7 @@
+"""Load packaged CUDA kernels through the shared array backend."""
+
+from __future__ import annotations
+
 import os
 from typing import List, Optional, Tuple
 
@@ -11,10 +15,32 @@ def load_cuda_module(
     name_expressions: Optional[List[str]] = None,
     options: Tuple[str, ...] = tuple(),
 ) -> cp.RawModule:
-    """Load a CUDA module file, i.e. a .cu file, from the file system,
-    compile it, and return is as a CuPy RawModule for further
-    processing.
+    """Compile a bundled CUDA source file into a CuPy module.
+
+    Parameters
+    ----------
+    file : str
+        Source basename without the .cu suffix, relative to this package's
+        CUDA kernel directory.
+    name_expressions : list of str, optional
+        Kernel names or C++ template expressions to expose through the module.
+        None uses CuPy's default name handling.
+    options : tuple of str, optional
+        Additional compiler options appended after the default C++17 flag.
+
+    Returns
+    -------
+    cupy.RawModule
+        Module used to retrieve kernels with get_function.
+
+    Raises
+    ------
+    RuntimeError
+        If CuPy or an accessible CUDA device is unavailable.
+    OSError
+        If the CUDA source file cannot be read.
     """
+    cupywrapper.require_gpu("load_cuda_module")
 
     dir = os.path.dirname(os.path.abspath(__file__))
     file = os.path.join(dir, file + ".cu")

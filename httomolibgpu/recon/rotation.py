@@ -29,53 +29,54 @@
 * :func:`httomolibgpu.recon.rotation.find_center_metric_recon`
 """
 
-import numpy as np
+from __future__ import annotations
+
+import math
 import os
-import pathlib
 from pathlib import Path
-from numpy.polynomial import Polynomial
-from httomolibgpu import cupywrapper
+import pathlib
+from typing import List, Literal, Optional, Tuple, Union
+
 from PIL import Image
+import numpy as np
+from numpy.polynomial import Polynomial
 from scipy.ndimage import laplace
+
+from httomolibgpu import cupywrapper
+from httomolibgpu.cuda_kernels import load_cuda_module
+from httomolibgpu.misc.utils import (
+    __check_if_data_3D_array,
+    __check_if_data_correct_type,
+    __check_variable_type,
+    data_checker,
+)
+from httomolibgpu.recon._phase_cross_correlation import phase_cross_correlation
 
 cp = cupywrapper.cp
 cupy_run = cupywrapper.cupy_run
 
 
-from unittest.mock import Mock
-
 if cupy_run:
-    from httomolibgpu.cuda_kernels import load_cuda_module
+    from cupyx.scipy.fft import fft2, fftshift
+    from cupyx.scipy.fftpack import get_fft_plan
+    from cupyx.scipy.ndimage import gaussian_filter, shift
     from httomolibgpu.recon.algorithm import (
+        CGLS3d_tomobar,
         FBP3d_tomobar,
         LPRec3d_tomobar,
         SIRT3d_tomobar,
-        CGLS3d_tomobar,
     )
-    from cupyx.scipy.ndimage import shift, gaussian_filter
-    from ._phase_cross_correlation import phase_cross_correlation
-    from cupyx.scipy.fftpack import get_fft_plan
-    from cupyx.scipy.fft import fft2, fftshift
 else:
-    load_cuda_module = Mock()
-    shift = Mock()
-    gaussian_filter = Mock()
-    phase_cross_correlation = Mock()
-    get_fft_plan = Mock()
-    fft2 = Mock()
-    fftshift = Mock()
-    fft = Mock()
-    rfft2 = Mock()
+    FBP3d_tomobar = cupywrapper._UnavailableGPU("FBP3d_tomobar")
+    LPRec3d_tomobar = cupywrapper._UnavailableGPU("LPRec3d_tomobar")
+    SIRT3d_tomobar = cupywrapper._UnavailableGPU("SIRT3d_tomobar")
+    CGLS3d_tomobar = cupywrapper._UnavailableGPU("CGLS3d_tomobar")
+    shift = cupywrapper._UnavailableGPU("shift")
+    gaussian_filter = cupywrapper._UnavailableGPU("gaussian_filter")
+    get_fft_plan = cupywrapper._UnavailableGPU("get_fft_plan")
+    fft2 = cupywrapper._UnavailableGPU("fft2")
+    fftshift = cupywrapper._UnavailableGPU("fftshift")
 
-import math
-from typing import List, Literal, Optional, Tuple, Union
-
-from httomolibgpu.misc.utils import (
-    data_checker,
-    __check_variable_type,
-    __check_if_data_3D_array,
-    __check_if_data_correct_type,
-)
 
 __all__ = [
     "find_center_vo",
@@ -106,9 +107,12 @@ def find_center_vo(
     data : cp.ndarray
         3D [angles, detY, detX] tomographic data or a 2D [angles, detX] sinogram as a CuPy array.
     ind : int, optional
-        Index of the slice to be used to estimate the CoR. If None is given, then the central sinogram will be extracted from the data array with a possible averaging, see .
+        Detector row used to estimate the CoR; None selects the central row.
+        Negative indices count from the last row.
     average_radius : int
-        Averaging multiple sinograms around the ind-indexed sinogram to improve the signal-to-noise ratio. It is recommended to keep this parameter smaller than 10.
+        Non-negative number of neighbouring rows to average on each side of ind.
+        The window is clipped at detector boundaries. Zero uses only ind;
+        averaging applies to both explicit and automatically selected rows.
     cor_initialisation_value : float, optional
         The initial approximation for the centre of rotation. If the value is None, use the horizontal centre of the projection/sinogram image.
     smin : int
@@ -132,6 +136,7 @@ def find_center_vo(
     float32
         Rotation axis location with a subpixel precision.
     """
+    cupywrapper.require_gpu("find_center_vo")
     ### Data and parameters checks ###
     methods_name = "find_center_vo"
     __check_if_data_correct_type(
@@ -168,18 +173,18 @@ def find_center_vo(
 
     angles_tot, detY_size, detX_size = data.shape
 
+    if average_radius < 0:
+        raise ValueError("average_radius must be non-negative")
     if ind is None:
-        ind = detY_size // 2  # middle slice index
-        # averaging the data here to improve SNR
-        if 2 * average_radius >= detY_size:
-            # reduce the averaging radius
-            average_radius = ind
-        if ind > 0:
-            _sino = cp.mean(
-                data[:, ind - average_radius : ind + average_radius + 1, :], axis=1
-            )
-        else:
-            _sino = data[:, ind, :]
+        ind = detY_size // 2
+    elif ind < 0:
+        ind += detY_size
+    if not 0 <= ind < detY_size:
+        raise ValueError("ind must select an existing detector row")
+    if average_radius:
+        first_row = max(0, ind - average_radius)
+        last_row = min(detY_size, ind + average_radius + 1)
+        _sino = cp.mean(data[:, first_row:last_row, :], axis=1)
     else:
         _sino = data[:, ind, :]
 
@@ -306,6 +311,18 @@ def _create_mask(nrow, ncol, radius, drop):
 
 
 def round_up(x: float) -> int:
+    """Round a finite real value away from zero.
+
+    Parameters
+    ----------
+    x : float
+        Value to round. Exact integers are unchanged.
+
+    Returns
+    -------
+    int
+        Ceiling for nonnegative input, or floor for negative input.
+    """
     if x >= 0.0:
         return int(math.ceil(x))
     else:
@@ -487,7 +504,7 @@ def find_center_360(
         Index of the slice to be used for estimate the CoR and the overlap. If 'None' is given, the zero slice will be used.
     win_width : int, optional
         Window width used for finding the overlap area.
-    side : {None, left, right}, optional
+    side : {None, "left", "right"}, optional
         Chose between "left", "right" and "None" corresponds to fully automated determination of the side.
     denoise : bool, optional
         Apply the Gaussian filter if True.
@@ -509,6 +526,7 @@ def find_center_360(
         Position of the window in the first image giving the best
         correlation metric.
     """
+    cupywrapper.require_gpu("find_center_360")
     ### Data and parameters checks ###
     methods_name = "find_center_360"
     __check_if_data_3D_array(data, methods_name)
@@ -837,6 +855,7 @@ def find_center_pc(
     np.float32
         Rotation axis location.
     """
+    cupywrapper.require_gpu("find_center_pc")
     ### Data and parameters checks ###
     methods_name = "find_center_pc"
     __check_if_data_correct_type(
@@ -917,18 +936,20 @@ def find_center_metric_recon(
         3D [angles, 1, detX] tomographic data as a CuPy array.
     angles : np.ndarray
         An array of angles given in radians.
-    metric_type : str,
+    metric_type : str
         Type of image quality metric to use on the reconstructed image. Available metrics are :code:`'entropy'`, :code:`'tv'`, :code:`'sharpness'`.
     range : int
         CoR search range/radius. The search will be performed in the range: :code:`[-range:cor_initialisation_value:range]`.
     step : float
         Step for CoR value.
-    reconstruction_method : str,
+    reconstruction_method : str
         Type of the reconstruction method to be used. Choose from: :code:`"LPRec3d_tomobar"`, :code:`"FBP3d_tomobar"`, :code:`"SIRT3d_tomobar"`, :code:`"CGLS3d_tomobar"`. Default :code:`'LPRec3d_tomobar'`.
     ind : int, optional
         Index of the slice to be used for estimate the CoR. If 'None' is given, the zero slice will be used.
     recon_iterations: int, optional
         Set only for iterative methods: :code:`'SIRT3d_tomobar'`, :code:`'CGLS3d_tomobar'`.
+        If None, use 100 iterations for SIRT or 15 for CGLS. An explicit value
+        overrides the corresponding default for every candidate centre.
     cor_initialisation_value : float, optional
         The initial approximation for the centre of rotation. If the value is None, use the horizontal centre of the projection/sinogram image.
     squared_mask_x_y_size: list, optional
@@ -938,7 +959,7 @@ def find_center_metric_recon(
         The default value when  :code:`squared_mask_x_y_size = None` is the mask in the center of the reconstructed image (not always the best position as many ring artifacts are present) with a size of 50% of the reconstructed image size.
     gaussian_filter_sigma: float, optional
         Enable gaussian filtering of the reconstructed image, highly recommended for noisy data. Good range of values 1.0-4.0.
-    save_recon_tiff: path, optional
+    save_recon_tiff : str or os.PathLike, optional
         Path to output directory for the saved reconstruction image when :code:`CoR = cor_initialisation_value` and also the masked image. Useful for debugging.
 
     Returns
@@ -946,6 +967,7 @@ def find_center_metric_recon(
     float32
         Rotation axis location with a subpixel precision.
     """
+    cupywrapper.require_gpu("find_center_metric_recon")
     ### Data and parameters checks ###
     if ind is None:
         data = data[:, 0:1, :]
@@ -970,11 +992,12 @@ def find_center_metric_recon(
     __check_variable_type(
         recon_iterations, [int, type(None)], "recon_iterations", [], methods_name
     )
-    if recon_iterations is None and reconstruction_method in [
-        "SIRT3d_tomobar",
-        "CGLS3d_tomobar",
-    ]:
-        recon_iterations_n = 15
+    recon_iterations_n = recon_iterations
+    if recon_iterations_n is None:
+        if reconstruction_method == "SIRT3d_tomobar":
+            recon_iterations_n = 100
+        elif reconstruction_method == "CGLS3d_tomobar":
+            recon_iterations_n = 15
     __check_variable_type(
         gaussian_filter_sigma,
         [float, type(None)],
@@ -1094,14 +1117,26 @@ def find_center_metric_recon(
     best_index = np.argmin(values_arr)
 
     best_center = centres[best_index]
-    value_function_min = values_arr[best_index]
 
     return best_center
     ###################################
 
 
 def image_entropy(image: np.ndarray) -> float:
-    """Compute the Shannon entropy of a reconstructed (cropped) 2D image."""
+    """Compute the Shannon entropy of a reconstructed image's histogram.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Nonempty, finite 2D image with at least ten rows. The histogram uses
+        image.shape[0] // 10 bins spanning the image's intensity range.
+
+    Returns
+    -------
+    float
+        Histogram entropy in bits. Compare images using consistent crops and
+        intensity scaling; the metric also responds to noise.
+    """
 
     bins = (
         np.shape(image)[0] // 10
@@ -1116,7 +1151,20 @@ def image_entropy(image: np.ndarray) -> float:
 
 
 def gradient_energy(image: np.ndarray) -> float:
-    """Compute the gradient energy of a reconstructed (cropped) 2D image."""
+    """Sum the gradient magnitudes of a reconstructed image.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Finite 2D floating-point image. Forward differences are used, with a
+        zero derivative at the last row or column for the corresponding axis.
+
+    Returns
+    -------
+    float
+        Sum of Euclidean gradient magnitudes. Compare images using consistent
+        crops and intensity scaling.
+    """
 
     # gradients
     gx = np.zeros_like(image)
@@ -1130,7 +1178,25 @@ def gradient_energy(image: np.ndarray) -> float:
 
 
 def sharpness_metric(image: np.ndarray) -> float:
-    """Variance of the Laplacian; higher values indicate sharper images."""
+    """Compute Laplacian variance; higher values indicate sharper images.
+
+    Parameters
+    ----------
+    image : numpy.ndarray
+        Finite 2D floating-point image passed to scipy.ndimage.laplace with
+        its default boundary handling.
+
+    Returns
+    -------
+    float
+        Variance of the Laplacian. High-frequency noise can also increase
+        this score.
+
+    Notes
+    -----
+    find_center_metric_recon currently minimises every metric, including
+    this one. Inspect the candidate images and score curve when using it.
+    """
 
     lap = laplace(image)
 
@@ -1143,6 +1209,26 @@ def square_mask_bounds(
     centre_y: float,
     size_pct: float,
 ) -> tuple[int, int, int, int]:
+    """Return clipped bounds for a square crop around an image coordinate.
+
+    Parameters
+    ----------
+    image : cupy.ndarray or numpy.ndarray
+        Image whose first two dimensions define the height and width.
+    centre_x : float
+        Horizontal centre coordinate in pixels.
+    centre_y : float
+        Vertical centre coordinate in pixels.
+    size_pct : float
+        Requested square side as a percentage of the smaller image dimension.
+        Integer rounding and clipping at image edges can reduce its size.
+
+    Returns
+    -------
+    tuple of int
+        (x_start, x_end, y_start, y_end), with exclusive end bounds. Crop with
+        image[y_start:y_end, x_start:x_end]. The input is unchanged.
+    """
     height, width = image.shape[:2]
 
     # Square side length as percentage of image size
@@ -1161,6 +1247,21 @@ def square_mask_bounds(
 
 # Rescale each image independently to uint16
 def to_uint16(arr: np.ndarray) -> np.ndarray:
+    """Rescale an array's intensity range to uint16 for display or saving.
+
+    Parameters
+    ----------
+    arr : numpy.ndarray
+        Nonempty array of finite real values. Scaling uses the minimum and
+        maximum over the whole array; the input is unchanged.
+
+    Returns
+    -------
+    numpy.ndarray
+        Array with the input shape and dtype uint16. The minimum maps to 0
+        and the maximum to 65535, with intermediate values rounded. Constant
+        input produces zeros. Independent calls use independent scales.
+    """
     arr_min = np.nanmin(arr)
     arr_max = np.nanmax(arr)
 

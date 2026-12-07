@@ -1,7 +1,7 @@
 .. _phase_contrast_module:
 
-Phase-contrast enhancement
-**************************
+Phase retrieval
+***************
 
 Methods from the :mod:`httomolibgpu.prep.phase` module needed when the data requires phase contrast enhancement.
 
@@ -17,9 +17,11 @@ When we record propagation-based phase contrast images (e.g., at a certain dista
 a mixture of absorption and phase effects. To reconstruct a clean 3D volume, we must separate phase from intensity.
 This process is called the phase retrieval. The Paganin method :cite:`Paganin02`  provides a simple, robust way to do this.
 
-The Paganin formula is the following, see eq.10 in :cite:`paganin2020boosting`:
+The library returns the dimensionless phase-retrieved attenuation projection
+:math:`p(x,y)`, including the negative logarithm. Using the single-material
+physical model in :cite:`Paganin02` and :cite:`paganin2020boosting`, this is:
 
-.. math:: T(x,y) = - \frac{1}{\mu}\ln\left (\mathcal{F}^{-1}\left
+.. math:: p(x,y) = - \ln\left (\mathcal{F}^{-1}\left
     (\frac{\mathcal{F}\left [ I(x, y, z = \Delta) / I_{0} \right ]}{1 +
         \frac{\delta\Delta}{\mu}\left ( k_x^2 + k_y^2 \right )}  \right )\right ),
 
@@ -39,13 +41,38 @@ where:
 
 One can re-write the formula above as:
 
-.. math:: T(x,y) = - \frac{1}{\mu}\ln\left (\mathcal{F}^{-1}\left
+.. math:: p(x,y) = - \ln\left (\mathcal{F}^{-1}\left
     (\frac{\mathcal{F}\left [ I(x, y, z = \Delta) / I_{0} \right ]}{1 +
         \alpha \left ( k_x^2 + k_y^2 \right )}  \right )\right ),
 
 where:
 
 .. math:: \alpha = \frac{\lambda \Delta \delta}{4 \pi \beta}.
+
+**Returned projections and optional thickness conversion**
+
+The filtered, normalised transmission inside the logarithm is dimensionless,
+so :func:`~httomolibgpu.prep.phase.paganin_filter` returns dimensionless
+attenuation projections. Pass these projections directly to a transmission
+reconstruction method; the negative logarithm has already been applied.
+
+For a homogeneous material with known attenuation coefficient :math:`\mu`
+at the beam energy, the projected material thickness :math:`t(x,y)` is:
+
+.. math::
+
+    p(x,y) = \mu\,t(x,y), \qquad t(x,y) = \frac{p(x,y)}{\mu}.
+
+Thickness has units of length: for example, :math:`\mu` in
+:math:`\mathrm{mm}^{-1}` gives :math:`t` in millimetres. If the filtered
+transmission is :math:`e^{-1}`, the returned projection is 1; with
+:math:`\mu=2\,\mathrm{mm}^{-1}`, the corresponding thickness is 0.5 mm.
+
+The function does not perform this thickness conversion. Its
+``ratio_delta_beta`` parameter sets :math:`\delta/\beta` for the filter;
+that ratio alone does not determine the absolute attenuation coefficient
+:math:`\mu`. Converting to thickness requires independent material information
+and the homogeneous-material assumption.
 
 **Where and how to use it:**
 
@@ -61,7 +88,12 @@ Works well for single-material and relatively homogeneous or weakly heterogeneou
 
 * :code:`energy` Incident beam energy in keV.
 
-* :code:`ratio_delta_beta` The ratio of :math:`\frac{\delta}{\beta}` is a critical parameter as it defines how the algorithm balances phase contrast versus absorption contrast. Higher ratio values lead to stronger smoothing, more phase contrast recovered, but potential loss of edge sharpness. It is recommended to keep :math:`\frac{\delta}{\beta} > 250` for weakly absorbing materials (like biological tissue, polymers, and light materials). Lower values :math:`\frac{\delta}{\beta} << 250` lead to less smoothing, more edges preserved.
+* :code:`ratio_delta_beta` sets the material ratio :math:`\delta/\beta`.
+  Increasing it strengthens low-pass filtering and can suppress noise and
+  propagation fringes at the cost of edge sharpness. Choose it for the sample,
+  beam energy and acquisition geometry; the values illustrated below are not
+  universal recommendations.
+
 
 **Real data examples:**
 
@@ -108,3 +140,14 @@ We also used the following parameters for Paganin filter, while varying only :co
            :width: 200px
 
            Paganin filter with :math:`\frac{\delta}{\beta} = 2000`. Oversmoothed.
+
+.. toctree::
+   :maxdepth: 1
+
+   phase/paganin_filter
+
+Papers and further reading
+--------------------------
+
+* `Simultaneous phase and amplitude extraction from a single defocused image of a homogeneous object <https://doi.org/10.1046/j.1365-2818.2002.01010.x>`_.
+* `Boosting spatial resolution by incorporating periodic boundary conditions into single-distance hard-x-ray phase retrieval <https://doi.org/10.1088/2040-8986/abbab9>`_.

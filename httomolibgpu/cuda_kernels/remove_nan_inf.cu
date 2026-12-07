@@ -12,7 +12,7 @@ __device__ __forceinline__ void remove_nan_inf_impl(Type *data, int Z, int M, in
   float val = float(data[index]); /*needs a cast to float for isnan isinf functions to work*/
   Type zero = 0;
   if (isnan(val) || isinf(val)) {
-    result[0] = 1;
+    atomicExch(result, 1);
     data[index] = zero;
   }
 

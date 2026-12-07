@@ -26,25 +26,21 @@
 
 """
 
-from httomolibgpu import cupywrapper
+from __future__ import annotations
 
-cp = cupywrapper.cp
-cupy_run = cupywrapper.cupy_run
-
-from unittest.mock import Mock
-
-if cupy_run:
-    from httomolibgpu.cuda_kernels import load_cuda_module
-else:
-    load_cuda_module = Mock()
 from typing import Union
 
+from httomolibgpu import cupywrapper
+from httomolibgpu.cuda_kernels import load_cuda_module
 from httomolibgpu.misc.utils import (
-    __check_variable_type,
     __check_if_data_3D_array,
     __check_if_data_correct_type,
     __check_if_positive_nonzero,
+    __check_variable_type,
 )
+
+cp = cupywrapper.cp
+
 
 __all__ = [
     "median_filter",
@@ -64,6 +60,7 @@ def median_filter(
     ----------
     data : cp.ndarray
         Input CuPy 3D array either float32 or uint16 data type.
+        Sliced and transposed arrays are supported; the input is not modified.
     kernel_size : int
         The size of the filter's kernel (a "diameter").
     dif : float, int
@@ -72,7 +69,7 @@ def median_filter(
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Median filtered 3D CuPy array either float32 or uint16 data type.
 
     Raises
@@ -80,6 +77,7 @@ def median_filter(
     ValueError
         If the input array is not three dimensional.
     """
+    cupywrapper.require_gpu("median_filter")
     ### Data and parameters checks ###
     methods_name = "median_filter/remove_outlier"
     __check_if_data_3D_array(data, methods_name)
@@ -94,6 +92,8 @@ def median_filter(
 
     dz, dy, dx = data.shape
     input_type = data.dtype
+    # Raw CUDA kernels index contiguous storage rather than array strides.
+    data = cp.ascontiguousarray(data)
     output = cp.copy(data, order="C")
 
     # 3d median or dezinger
@@ -135,7 +135,7 @@ def remove_outlier(
 
     Returns
     -------
-    ndarray
+    cp.ndarray
         Dezingered filtered 3D CuPy array either float32 or uint16 data type.
 
     Raises

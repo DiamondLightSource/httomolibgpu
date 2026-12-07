@@ -24,20 +24,22 @@
 
 """
 
-import numpy as np
-from httomolibgpu import cupywrapper
-
-cp = cupywrapper.cp
-cupy_run = cupywrapper.cupy_run
+from __future__ import annotations
 
 from typing import Optional
 
+import numpy as np
+
+from httomolibgpu import cupywrapper
 from httomolibgpu.misc.utils import (
-    __check_variable_type,
     __check_if_data_3D_array,
     __check_if_data_correct_type,
     __check_if_positive_nonzero,
+    __check_variable_type,
 )
+
+cp = cupywrapper.cp
+
 
 __all__ = [
     "seam_blend_stitched_data",
@@ -65,12 +67,14 @@ def seam_blend_stitched_data(
     shift_seam_index : optional, int
         performs a shift of the 'seam index' that is introduced by the data cropping. This is an HTTomo related feature and should be ignored by users.
     Raises
-    ----------
-        ValueError: When data is not 3D.
+    ------
+    ValueError
+        If data is not 3D or the seam index is outside the horizontal detector.
 
     Returns
-    ----------
-        cp.ndarray: stitched data CuPy array without the seam.
+    -------
+    cp.ndarray
+        Blended data with overlap columns removed from the horizontal detector.
     """
     ### Data and parameters checks ###
     methods_name = "seam_blend_stitched_data"
