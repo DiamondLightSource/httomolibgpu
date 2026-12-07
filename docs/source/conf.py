@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.abspath("../.."))
 # Mock imports instead of full environment in readthedocs
 MOCK_MODULES = [
     "nvtx",
+    "nvmath",
     "cupy",
     "cupyx",
     "numpy.polynomial",
@@ -51,7 +52,7 @@ class CustomMock(mock.Mock):
         return "<cp.ndarray>"
 
 
-sys.modules["ccpi.filters.regularisersCuPy"] = CustomMock()
+sys.modules["nvmath"] = CustomMock()
 sys.modules["cupy"] = CustomMock()
 sys.modules["pywt"] = CustomMock()
 sys.modules["numpy"] = CustomMock()
