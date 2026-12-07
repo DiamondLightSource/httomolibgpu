@@ -37,7 +37,6 @@ from __future__ import annotations
 from typing import Literal, Optional, Tuple, Union
 
 import numpy as np
-import nvmath
 import pywt
 
 from httomolibgpu import cupywrapper
@@ -59,6 +58,7 @@ if cupy_run:
     from cupyx.scipy.fftpack import get_fft_plan
     from cupyx.scipy.ndimage import binary_dilation, median_filter, uniform_filter1d
     from tomobar.reconstruction.memory import DeviceMemStack
+    import nvmath
 else:
     DeviceMemStack = cupywrapper._UnavailableGPU("DeviceMemStack")
     median_filter = cupywrapper._UnavailableGPU("median_filter")
@@ -68,6 +68,7 @@ else:
     ifft2 = cupywrapper._UnavailableGPU("ifft2")
     fftshift = cupywrapper._UnavailableGPU("fftshift")
     get_fft_plan = cupywrapper._UnavailableGPU("get_fft_plan")
+    nvmath = cupywrapper._UnavailableGPU("nvmath")
 
 
 __all__ = [
@@ -745,7 +746,6 @@ def remove_stripe_fw(
         mem_stack.malloc(np.prod(sli_shape) * np.float32().itemsize)
 
         cc = []
-        fcV_bytes = None
         ifft_out_bytes = None
 
         fft_cache = {}
@@ -773,8 +773,12 @@ def remove_stripe_fw(
                 )
                 if cache_key not in fft_cache:
                     fft_plan_size = nvmath.fft.estimate_workspace_size(cache_key)
-                    fft_cache[cache_key] = fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize
-                    mem_stack.malloc(fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize)
+                    fft_cache[cache_key] = (
+                        fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize
+                    )
+                    mem_stack.malloc(
+                        fft_plan_size + np.prod(fcV_shape) * np.complex64().itemsize
+                    )
                 else:
                     mem_stack.malloc(np.prod(fcV_shape) * np.complex64().itemsize)
 
