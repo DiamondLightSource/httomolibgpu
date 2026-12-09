@@ -1,0 +1,942 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Index &#8212; HTTomolibGPU Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/css/general.css?v=5713e73a" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=171379fc"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=fd10adb8"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'genindex';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="#" />
+    <link rel="search" title="Search" href="search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v7.0" />
+    <meta name="docbuild:last-update" content="Dec 09, 2026"/>
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo-httomolibgpu-light.svg" class="logo__image only-light" alt="HTTomolibGPU"/>
+    <img src="_static/logo-httomolibgpu-dark.svg" class="logo__image only-dark pst-js-only" alt="HTTomolibGPU"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="introduction/about.html">About HTTomolibGPU</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction/httomo.html">Run with HTTomo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="introduction/workflow.html">Data conventions and a first reconstruction</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference guides</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="reference/methods.html">Method guides</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/normalisation_methods.html">Normalisation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/normalisation/dark_flat_field_correction.html">Dark and flat field correction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/normalisation/minus_log.html">Negative logarithm</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/geometry_methods.html">Geometry, stitching and resampling</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/geometry/average_projection_frames.html">Average consecutive projection frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/geometry/data_resampler.html">Resample detector slices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/geometry/distortion_correction_proj_discorpy.html">Correct detector distortion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/geometry/seam_blend_stitched_data.html">Blend stitched projection seams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/geometry/sino_360_to_180.html">Convert 360-degree sinograms to 180 degrees</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/correction_methods.html">Data correction methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/correction/median_filter.html">Median filter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/correction/outlier_removal.html">Outliers removal filter</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/stripe_removal_methods.html">Stripe Removal methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/stripe_removal/remove_stripe_based_sorting.html">Remove stripes by sorting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/stripe_removal/remove_all_stripe.html">Remove stripes combo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/stripe_removal/raven_filter.html">Raven filter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/stripe_removal/remove_stripe_ti.html">Remove stripes Titarenko</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/stripe_removal/remove_stripe_fw.html">Fourier–wavelet stripe removal</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/phase_contrast_methods.html">Phase retrieval</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/phase/paganin_filter.html">Paganin phase retrieval</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/cor_finder_methods.html">Centre of Rotation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/cor_finder/find_center_metric_recon.html">Find center by metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/cor_finder/find_center_vo.html">Vo centre-of-rotation search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/cor_finder/find_center_360.html">Find the centre and overlap in a 360-degree scan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/cor_finder/find_center_pc.html">Phase-correlation centre finding</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/reconstruction_methods.html">Image reconstruction methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/LPRec3d_tomobar.html">Log-Polar 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/FBP3d_tomobar.html">FBP3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/FBP2d_astra.html">FBP2D (ASTRA-Toolbox)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/regularisation.html">Regularisation options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/FISTA3d_tomobar.html">FISTA 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/ADMM3d_tomobar.html">ADMM 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/CGLS3d_tomobar.html">CGLS 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/SIRT3d_tomobar.html">SIRT 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/iterative_alignment.html">Iterative projection alignment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/reconstruction/OSEM3d_tomobar.html">Ordered-subsets expectation maximisation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/denoising_methods.html">Denoising methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/total_variation_ROF.html">Total Variation denoising (ROF)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/total_variation_PD.html">Total Variation denoising (PD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/total_variation_SB.html">Total Variation denoising (Split Bregman)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/total_variation_FGP.html">Total Variation denoising (FGP)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/total_generalised_variation.html">Total Generalised Variation denoising (TGV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/nonlinear_diffusion.html">Nonlinear diffusion denoising (NDF)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/denoising/non_local_means.html">Non-local means denoising</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/rescale_methods.html">Data rescale methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/rescale/rescale_to_int.html">Rescale to integers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="reference/methods_list/utilities_methods.html">Developer and image utilities</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/argsort_with_reverse.html">Sorting and inverse sorting indices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/data_checker.html">Check data for invalid values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/gradient_energy.html">Image gradient metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/image_entropy.html">Image entropy metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/load_cuda_module.html">Load and compile a CUDA kernel module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/require_gpu.html">Require a CUDA device</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/round_up.html">Round away from zero</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/sharpness_metric.html">Laplacian sharpness metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/square_mask_bounds.html">Square crop bounds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="reference/methods_list/utilities/to_uint16.html">Convert an image to uint16</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="reference/api.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.prep.alignment.html">Alignment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.prep.normalize.html">Normalisation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.prep.phase.html">Phase retrieval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.prep.stripe.html">Stripe removal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.recon.algorithm.html">Reconstruction algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.recon.rotation.html">Centre of rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.corr.html">Corrections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.denoise.html">Denoising</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.morph.html">Morphology and resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.rescale.html">Rescaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.blend.html">Blending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.utils.html">Data checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.misc.sorting.html">Sorting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.cupywrapper.html">CuPy compatibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/httomolibgpu.cuda_kernels.html">CUDA kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="bibliography/biblio.html">Bibliography</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Validation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="validation/index.html">Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="validation/reconstruction/index.html">Reconstruction</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/fbp2d_i12_dataset1.html">FBP2D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/fbp3d_i12_dataset1.html">FBP3D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/fbp3d_i12_dataset5.html">FBP3D · I12 dataset 5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/fbp3d_i13_dataset3.html">FBP3D · I13 dataset 3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/lprec3d_i12_dataset1.html">LPRec3D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/lprec3d_i13_dataset1.html">LPRec3D · I13 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/lprec3d_i13_dataset2.html">LPRec3D · I13 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/direct/lprec3d_k11_dataset2.html">LPRec3D · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/iterative/cgls3d_k11_dataset2.html">CGLS · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/iterative/sirt3d_k11_dataset2.html">SIRT · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/regularised/fista3d_k11_dataset2.html">FISTA · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/regularised/fista3d_geant4_dataset1.html">FISTA · GEANT4 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/reconstruction/regularised/admm3d_k11_dataset2.html">ADMM · K11 dataset 2</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="validation/rotation/index.html">Centre of rotation and 360-degree scans</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="validation/rotation/center_vo.html">Vo centre finding across datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/rotation/center_pc.html">Phase correlation on opposing projections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/rotation/center_360.html">360-degree overlap and stitching</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="validation/preprocessing/index.html">Preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="validation/preprocessing/paganin_reconstruction.html">Paganin reconstruction of a biological sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/preprocessing/stripe_removal.html">Five stripe-removal methods</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="validation/denoising/index.html">Denoising</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="validation/denoising/denoising_peppers.html">ToMoBAR denoisers · Pepper image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="validation/denoising/denoising_shepp_logan_3d.html">All denoisers · 3D Shepp–Logan</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Performance benchmarks</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="benchmarks/index.html">Performance benchmarks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks/fbp3d_i13_dataset2.html">FBP3D TomoBAR · I13 dataset 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks/lprec3d_i13_dataset2.html">LPRec3D TomoBAR — I13 dataset 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="benchmarks/center_vo_i12_dataset1.html">Vo centre finding · I12 dataset 1</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data and figure generation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="scripts/README.html">Generate realistic data and figures</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/DiamondLightSource/httomolibgpu" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/DiamondLightSource/httomolibgpu/issues/new?title=Issue%20on%20page%20%2Fgenindex.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1></h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+
+<h1 id="index">Index</h1>
+
+<div class="genindex-jumpbox">
+ <a href="#A"><strong>A</strong></a>
+ | <a href="#C"><strong>C</strong></a>
+ | <a href="#D"><strong>D</strong></a>
+ | <a href="#F"><strong>F</strong></a>
+ | <a href="#G"><strong>G</strong></a>
+ | <a href="#H"><strong>H</strong></a>
+ | <a href="#I"><strong>I</strong></a>
+ | <a href="#L"><strong>L</strong></a>
+ | <a href="#M"><strong>M</strong></a>
+ | <a href="#N"><strong>N</strong></a>
+ | <a href="#O"><strong>O</strong></a>
+ | <a href="#P"><strong>P</strong></a>
+ | <a href="#R"><strong>R</strong></a>
+ | <a href="#S"><strong>S</strong></a>
+ | <a href="#T"><strong>T</strong></a>
+ 
+</div>
+<h2 id="A">A</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.ADMM3d_tomobar">ADMM3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.sorting.html#httomolibgpu.misc.sorting.argsort_with_reverse">argsort_with_reverse() (in module httomolibgpu.misc.sorting)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.morph.html#httomolibgpu.misc.morph.average_projection_frames">average_projection_frames() (in module httomolibgpu.misc.morph)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="C">C</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.CGLS3d_tomobar">CGLS3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="D">D</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.prep.normalize.html#httomolibgpu.prep.normalize.dark_flat_field_correction">dark_flat_field_correction() (in module httomolibgpu.prep.normalize)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.utils.html#httomolibgpu.misc.utils.data_checker">data_checker() (in module httomolibgpu.misc.utils)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.morph.html#httomolibgpu.misc.morph.data_resampler">data_resampler() (in module httomolibgpu.misc.morph)</a>
+</li>
+      <li><a href="api/httomolibgpu.prep.alignment.html#httomolibgpu.prep.alignment.distortion_correction_proj_discorpy">distortion_correction_proj_discorpy() (in module httomolibgpu.prep.alignment)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.FBP2d_astra">FBP2d_astra() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.FBP3d_tomobar">FBP3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.find_center_360">find_center_360() (in module httomolibgpu.recon.rotation)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.find_center_metric_recon">find_center_metric_recon() (in module httomolibgpu.recon.rotation)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.find_center_pc">find_center_pc() (in module httomolibgpu.recon.rotation)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.find_center_vo">find_center_vo() (in module httomolibgpu.recon.rotation)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.FISTA3d_tomobar">FISTA3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="G">G</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.gradient_energy">gradient_energy() (in module httomolibgpu.recon.rotation)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="H">H</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    httomolibgpu
+
+      <ul>
+        <li><a href="api/httomolibgpu.html#module-httomolibgpu">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.cuda_kernels
+
+      <ul>
+        <li><a href="api/httomolibgpu.cuda_kernels.html#module-httomolibgpu.cuda_kernels">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.cupywrapper
+
+      <ul>
+        <li><a href="api/httomolibgpu.cupywrapper.html#module-httomolibgpu.cupywrapper">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.html#module-httomolibgpu.misc">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc.blend
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.blend.html#module-httomolibgpu.misc.blend">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc.corr
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.corr.html#module-httomolibgpu.misc.corr">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc.denoise
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.denoise.html#module-httomolibgpu.misc.denoise">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc.morph
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.morph.html#module-httomolibgpu.misc.morph">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc.rescale
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.rescale.html#module-httomolibgpu.misc.rescale">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.misc.sorting
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.sorting.html#module-httomolibgpu.misc.sorting">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li>
+    httomolibgpu.misc.utils
+
+      <ul>
+        <li><a href="api/httomolibgpu.misc.utils.html#module-httomolibgpu.misc.utils">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.prep
+
+      <ul>
+        <li><a href="api/httomolibgpu.prep.html#module-httomolibgpu.prep">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.prep.alignment
+
+      <ul>
+        <li><a href="api/httomolibgpu.prep.alignment.html#module-httomolibgpu.prep.alignment">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.prep.normalize
+
+      <ul>
+        <li><a href="api/httomolibgpu.prep.normalize.html#module-httomolibgpu.prep.normalize">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.prep.phase
+
+      <ul>
+        <li><a href="api/httomolibgpu.prep.phase.html#module-httomolibgpu.prep.phase">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.prep.stripe
+
+      <ul>
+        <li><a href="api/httomolibgpu.prep.stripe.html#module-httomolibgpu.prep.stripe">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.recon
+
+      <ul>
+        <li><a href="api/httomolibgpu.recon.html#module-httomolibgpu.recon">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.recon.algorithm
+
+      <ul>
+        <li><a href="api/httomolibgpu.recon.algorithm.html#module-httomolibgpu.recon.algorithm">module</a>
+</li>
+      </ul></li>
+      <li>
+    httomolibgpu.recon.rotation
+
+      <ul>
+        <li><a href="api/httomolibgpu.recon.rotation.html#module-httomolibgpu.recon.rotation">module</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="I">I</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.image_entropy">image_entropy() (in module httomolibgpu.recon.rotation)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.iterative_alignment">iterative_alignment() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.cuda_kernels.html#httomolibgpu.cuda_kernels.load_cuda_module">load_cuda_module() (in module httomolibgpu.cuda_kernels)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.LPRec3d_tomobar">LPRec3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="M">M</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.corr.html#httomolibgpu.misc.corr.median_filter">median_filter() (in module httomolibgpu.misc.corr)</a>
+</li>
+      <li><a href="api/httomolibgpu.prep.normalize.html#httomolibgpu.prep.normalize.minus_log">minus_log() (in module httomolibgpu.prep.normalize)</a>
+</li>
+      <li>
+    module
+
+      <ul>
+        <li><a href="api/httomolibgpu.html#module-httomolibgpu">httomolibgpu</a>
+</li>
+        <li><a href="api/httomolibgpu.cuda_kernels.html#module-httomolibgpu.cuda_kernels">httomolibgpu.cuda_kernels</a>
+</li>
+        <li><a href="api/httomolibgpu.cupywrapper.html#module-httomolibgpu.cupywrapper">httomolibgpu.cupywrapper</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.html#module-httomolibgpu.misc">httomolibgpu.misc</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.blend.html#module-httomolibgpu.misc.blend">httomolibgpu.misc.blend</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.corr.html#module-httomolibgpu.misc.corr">httomolibgpu.misc.corr</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.denoise.html#module-httomolibgpu.misc.denoise">httomolibgpu.misc.denoise</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.morph.html#module-httomolibgpu.misc.morph">httomolibgpu.misc.morph</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.rescale.html#module-httomolibgpu.misc.rescale">httomolibgpu.misc.rescale</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.sorting.html#module-httomolibgpu.misc.sorting">httomolibgpu.misc.sorting</a>
+</li>
+        <li><a href="api/httomolibgpu.misc.utils.html#module-httomolibgpu.misc.utils">httomolibgpu.misc.utils</a>
+</li>
+        <li><a href="api/httomolibgpu.prep.html#module-httomolibgpu.prep">httomolibgpu.prep</a>
+</li>
+        <li><a href="api/httomolibgpu.prep.alignment.html#module-httomolibgpu.prep.alignment">httomolibgpu.prep.alignment</a>
+</li>
+        <li><a href="api/httomolibgpu.prep.normalize.html#module-httomolibgpu.prep.normalize">httomolibgpu.prep.normalize</a>
+</li>
+        <li><a href="api/httomolibgpu.prep.phase.html#module-httomolibgpu.prep.phase">httomolibgpu.prep.phase</a>
+</li>
+        <li><a href="api/httomolibgpu.prep.stripe.html#module-httomolibgpu.prep.stripe">httomolibgpu.prep.stripe</a>
+</li>
+        <li><a href="api/httomolibgpu.recon.html#module-httomolibgpu.recon">httomolibgpu.recon</a>
+</li>
+        <li><a href="api/httomolibgpu.recon.algorithm.html#module-httomolibgpu.recon.algorithm">httomolibgpu.recon.algorithm</a>
+</li>
+        <li><a href="api/httomolibgpu.recon.rotation.html#module-httomolibgpu.recon.rotation">httomolibgpu.recon.rotation</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
+<h2 id="N">N</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.non_local_means">non_local_means() (in module httomolibgpu.misc.denoise)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.nonlinear_diffusion">nonlinear_diffusion() (in module httomolibgpu.misc.denoise)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="O">O</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.OSEM3d_tomobar">OSEM3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="P">P</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.prep.phase.html#httomolibgpu.prep.phase.paganin_filter">paganin_filter() (in module httomolibgpu.prep.phase)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="R">R</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.prep.stripe.html#httomolibgpu.prep.stripe.raven_filter">raven_filter() (in module httomolibgpu.prep.stripe)</a>
+</li>
+      <li><a href="api/httomolibgpu.prep.stripe.html#httomolibgpu.prep.stripe.remove_all_stripe">remove_all_stripe() (in module httomolibgpu.prep.stripe)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.corr.html#httomolibgpu.misc.corr.remove_outlier">remove_outlier() (in module httomolibgpu.misc.corr)</a>
+</li>
+      <li><a href="api/httomolibgpu.prep.stripe.html#httomolibgpu.prep.stripe.remove_stripe_based_sorting">remove_stripe_based_sorting() (in module httomolibgpu.prep.stripe)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.prep.stripe.html#httomolibgpu.prep.stripe.remove_stripe_fw">remove_stripe_fw() (in module httomolibgpu.prep.stripe)</a>
+</li>
+      <li><a href="api/httomolibgpu.prep.stripe.html#httomolibgpu.prep.stripe.remove_stripe_ti">remove_stripe_ti() (in module httomolibgpu.prep.stripe)</a>
+</li>
+      <li><a href="api/httomolibgpu.cupywrapper.html#httomolibgpu.cupywrapper.require_gpu">require_gpu() (in module httomolibgpu.cupywrapper)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.rescale.html#httomolibgpu.misc.rescale.rescale_to_int">rescale_to_int() (in module httomolibgpu.misc.rescale)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.round_up">round_up() (in module httomolibgpu.recon.rotation)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="S">S</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.blend.html#httomolibgpu.misc.blend.seam_blend_stitched_data">seam_blend_stitched_data() (in module httomolibgpu.misc.blend)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.sharpness_metric">sharpness_metric() (in module httomolibgpu.recon.rotation)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.morph.html#httomolibgpu.misc.morph.sino_360_to_180">sino_360_to_180() (in module httomolibgpu.misc.morph)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.algorithm.html#httomolibgpu.recon.algorithm.SIRT3d_tomobar">SIRT3d_tomobar() (in module httomolibgpu.recon.algorithm)</a>
+</li>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.square_mask_bounds">square_mask_bounds() (in module httomolibgpu.recon.rotation)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="T">T</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.recon.rotation.html#httomolibgpu.recon.rotation.to_uint16">to_uint16() (in module httomolibgpu.recon.rotation)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_generalised_variation">total_generalised_variation() (in module httomolibgpu.misc.denoise)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_FGP">total_variation_FGP() (in module httomolibgpu.misc.denoise)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_PD">total_variation_PD() (in module httomolibgpu.misc.denoise)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_ROF">total_variation_ROF() (in module httomolibgpu.misc.denoise)</a>
+</li>
+      <li><a href="api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_SB">total_variation_SB() (in module httomolibgpu.misc.denoise)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Imaging Team
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Diamond Light Source.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 09, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

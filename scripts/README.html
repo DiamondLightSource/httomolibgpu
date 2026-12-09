@@ -1,0 +1,818 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Generate realistic data and figures &#8212; HTTomolibGPU Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/general.css?v=5713e73a" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../_static/documentation_options.js?v=171379fc"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'scripts/README';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="prev" title="Performance benchmark: Vo centre finding on I12 dataset 1" href="../benchmarks/center_vo_i12_dataset1.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v7.0" />
+    <meta name="docbuild:last-update" content="Dec 09, 2026"/>
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-httomolibgpu-light.svg" class="logo__image only-light" alt="HTTomolibGPU"/>
+    <img src="../_static/logo-httomolibgpu-dark.svg" class="logo__image only-dark pst-js-only" alt="HTTomolibGPU"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../introduction/about.html">About HTTomolibGPU</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/httomo.html">Run with HTTomo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../introduction/workflow.html">Data conventions and a first reconstruction</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference guides</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/methods.html">Method guides</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/normalisation_methods.html">Normalisation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/normalisation/dark_flat_field_correction.html">Dark and flat field correction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/normalisation/minus_log.html">Negative logarithm</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/geometry_methods.html">Geometry, stitching and resampling</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/geometry/average_projection_frames.html">Average consecutive projection frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/geometry/data_resampler.html">Resample detector slices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/geometry/distortion_correction_proj_discorpy.html">Correct detector distortion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/geometry/seam_blend_stitched_data.html">Blend stitched projection seams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/geometry/sino_360_to_180.html">Convert 360-degree sinograms to 180 degrees</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/correction_methods.html">Data correction methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/correction/median_filter.html">Median filter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/correction/outlier_removal.html">Outliers removal filter</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/stripe_removal_methods.html">Stripe Removal methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/stripe_removal/remove_stripe_based_sorting.html">Remove stripes by sorting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/stripe_removal/remove_all_stripe.html">Remove stripes combo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/stripe_removal/raven_filter.html">Raven filter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/stripe_removal/remove_stripe_ti.html">Remove stripes Titarenko</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/stripe_removal/remove_stripe_fw.html">Fourier–wavelet stripe removal</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/phase_contrast_methods.html">Phase retrieval</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/phase/paganin_filter.html">Paganin phase retrieval</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/cor_finder_methods.html">Centre of Rotation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/cor_finder/find_center_metric_recon.html">Find center by metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/cor_finder/find_center_vo.html">Vo centre-of-rotation search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/cor_finder/find_center_360.html">Find the centre and overlap in a 360-degree scan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/cor_finder/find_center_pc.html">Phase-correlation centre finding</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/reconstruction_methods.html">Image reconstruction methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/LPRec3d_tomobar.html">Log-Polar 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/FBP3d_tomobar.html">FBP3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/FBP2d_astra.html">FBP2D (ASTRA-Toolbox)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/regularisation.html">Regularisation options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/FISTA3d_tomobar.html">FISTA 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/ADMM3d_tomobar.html">ADMM 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/CGLS3d_tomobar.html">CGLS 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/SIRT3d_tomobar.html">SIRT 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/iterative_alignment.html">Iterative projection alignment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/reconstruction/OSEM3d_tomobar.html">Ordered-subsets expectation maximisation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/denoising_methods.html">Denoising methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/total_variation_ROF.html">Total Variation denoising (ROF)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/total_variation_PD.html">Total Variation denoising (PD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/total_variation_SB.html">Total Variation denoising (Split Bregman)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/total_variation_FGP.html">Total Variation denoising (FGP)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/total_generalised_variation.html">Total Generalised Variation denoising (TGV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/nonlinear_diffusion.html">Nonlinear diffusion denoising (NDF)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/denoising/non_local_means.html">Non-local means denoising</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/rescale_methods.html">Data rescale methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/rescale/rescale_to_int.html">Rescale to integers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/methods_list/utilities_methods.html">Developer and image utilities</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/argsort_with_reverse.html">Sorting and inverse sorting indices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/data_checker.html">Check data for invalid values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/gradient_energy.html">Image gradient metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/image_entropy.html">Image entropy metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/load_cuda_module.html">Load and compile a CUDA kernel module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/require_gpu.html">Require a CUDA device</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/round_up.html">Round away from zero</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/sharpness_metric.html">Laplacian sharpness metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/square_mask_bounds.html">Square crop bounds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/methods_list/utilities/to_uint16.html">Convert an image to uint16</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/api.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.prep.alignment.html">Alignment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.prep.normalize.html">Normalisation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.prep.phase.html">Phase retrieval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.prep.stripe.html">Stripe removal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.recon.algorithm.html">Reconstruction algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.recon.rotation.html">Centre of rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.corr.html">Corrections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.denoise.html">Denoising</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.morph.html">Morphology and resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.rescale.html">Rescaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.blend.html">Blending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.utils.html">Data checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.misc.sorting.html">Sorting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.cupywrapper.html">CuPy compatibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/httomolibgpu.cuda_kernels.html">CUDA kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../bibliography/biblio.html">Bibliography</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Validation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../validation/index.html">Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../validation/reconstruction/index.html">Reconstruction</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/fbp2d_i12_dataset1.html">FBP2D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/fbp3d_i12_dataset1.html">FBP3D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/fbp3d_i12_dataset5.html">FBP3D · I12 dataset 5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/fbp3d_i13_dataset3.html">FBP3D · I13 dataset 3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/lprec3d_i12_dataset1.html">LPRec3D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/lprec3d_i13_dataset1.html">LPRec3D · I13 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/lprec3d_i13_dataset2.html">LPRec3D · I13 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/direct/lprec3d_k11_dataset2.html">LPRec3D · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/iterative/cgls3d_k11_dataset2.html">CGLS · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/iterative/sirt3d_k11_dataset2.html">SIRT · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/regularised/fista3d_k11_dataset2.html">FISTA · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/regularised/fista3d_geant4_dataset1.html">FISTA · GEANT4 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/reconstruction/regularised/admm3d_k11_dataset2.html">ADMM · K11 dataset 2</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../validation/rotation/index.html">Centre of rotation and 360-degree scans</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../validation/rotation/center_vo.html">Vo centre finding across datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/rotation/center_pc.html">Phase correlation on opposing projections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/rotation/center_360.html">360-degree overlap and stitching</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../validation/preprocessing/index.html">Preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../validation/preprocessing/paganin_reconstruction.html">Paganin reconstruction of a biological sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/preprocessing/stripe_removal.html">Five stripe-removal methods</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../validation/denoising/index.html">Denoising</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../validation/denoising/denoising_peppers.html">ToMoBAR denoisers · Pepper image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../validation/denoising/denoising_shepp_logan_3d.html">All denoisers · 3D Shepp–Logan</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Performance benchmarks</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../benchmarks/index.html">Performance benchmarks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../benchmarks/fbp3d_i13_dataset2.html">FBP3D TomoBAR · I13 dataset 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../benchmarks/lprec3d_i13_dataset2.html">LPRec3D TomoBAR — I13 dataset 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../benchmarks/center_vo_i12_dataset1.html">Vo centre finding · I12 dataset 1</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data and figure generation</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Generate realistic data and figures</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/DiamondLightSource/httomolibgpu" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/DiamondLightSource/httomolibgpu/issues/new?title=Issue%20on%20page%20%2Fscripts/README.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/scripts/README.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Generate realistic data and figures</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tomophantom-resources">TomoPhantom resources</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-generator">Run the generator</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-data-is-generated">How the data is generated</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generated-figures-and-provenance">Generated figures and provenance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-options">Useful options</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#download-the-script-and-settings">Download the script and settings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-reconstruction-comparison">Example reconstruction comparison</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="generate-realistic-data-and-figures">
+<h1>Generate realistic data and figures<a class="headerlink" href="#generate-realistic-data-and-figures" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">methods_to_generate_images.py</span></code> generates realistic TomoPhantom data in memory,
+runs HTTomolibGPU methods and saves PNG illustrations. It does not write a NeXus
+file or load the old test-data NPZ archive.</p>
+<section id="tomophantom-resources">
+<h2>TomoPhantom resources<a class="headerlink" href="#tomophantom-resources" title="Link to this heading">#</a></h2>
+<p>The analytic projections, realistic flat fields and artefact simulation in this
+workflow are provided by TomoPhantom:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/dkazanc/TomoPhantom">GitHub repository</a>: source code,
+examples and development information.</p></li>
+<li><p><a class="reference external" href="https://dkazanc.github.io/TomoPhantom/howto/installation.html">Installation guide</a>:
+installation options and build requirements for the compiled generator.</p></li>
+<li><p>Kazantsev et al. (2018), <a class="reference external" href="https://doi.org/10.1016/j.softx.2018.05.003">TomoPhantom, a software package to generate 2D–4D
+analytical phantoms for CT image reconstruction algorithm benchmarks</a>, <em>SoftwareX</em> <strong>7</strong>, 150–155.
+Cite this publication when using TomoPhantom-generated data in research.</p></li>
+</ul>
+</section>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
+<p>Run from the repository root in an environment containing the current
+HTTomolibGPU and ToMoBAR checkouts, TomoPhantom with its compiled generator,
+CuPy, ASTRA Toolbox 2.5 or newer, NumPy, SciPy, PyWavelets, Pillow, psutil and
+Matplotlib. CUDA processing requires an NVIDIA GPU.</p>
+</section>
+<section id="run-the-generator">
+<h2>Run the generator<a class="headerlink" href="#run-the-generator" title="Link to this heading">#</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python docs/source/scripts/methods_to_generate_images.py \</span>
+<span class="go">    --model-number 7 --sinogram-shape 256 512 740 \</span>
+<span class="go">    --flats 20 --darks 10 --source-intensity 20000 --seed 1 \</span>
+<span class="go">    --artefacts docs/source/scripts/artefacts.json \</span>
+<span class="go">    --flat-settings docs/source/scripts/flat_settings.json \</span>
+<span class="go">    --output docs/source/_static/auto_images_methods</span>
+</pre></div>
+</div>
+<p>These are the defaults. The two bundled JSON files copy the settings from
+TomoPhantom’s <code class="docutils literal notranslate"><span class="pre">tomophantom/scripts/nxs_generator.py</span></code> example. Paths to their
+bundled copies are resolved relative to this script, not the current directory.
+You can supply alternative JSON settings explicitly.</p>
+</section>
+<section id="how-the-data-is-generated">
+<h2>How the data is generated<a class="headerlink" href="#how-the-data-is-generated" title="Link to this heading">#</a></h2>
+<p>The synthesis follows that generator’s realistic mode: model 7 analytic
+projections over 0–179.9 degrees, synthetic detector flats, raw-space artefacts,
+0.9 signal gain, Poisson dark current (mean 100 ADU), Gaussian read noise
+(standard deviation 2 ADU), clipping and uint16 quantisation. Ideal line
+integrals use the single global projection maximum used by <code class="docutils literal notranslate"><span class="pre">synth_flats</span></code>;
+they are not unscaled attenuation values. No additional Poisson corruption is
+added by <code class="docutils literal notranslate"><span class="pre">artefacts_mix</span></code>, since <code class="docutils literal notranslate"><span class="pre">synth_flats</span></code> already models photon noise.</p>
+<p>The default artefacts include both zingers and stripes. Outlier removal is
+applied to raw counts; stripe filters receive logarithmic data after outlier
+removal. This avoids confusing zinger suppression with stripe correction.
+Rescaling examples use the outlier-corrected data and a global 0.5–99.5
+percentile display window before applying the illustrated range cutoffs. This
+prevents a few dead-detector/logarithm-floor spikes from flattening all contrast.
+The stripe input filename <code class="docutils literal notranslate"><span class="pre">data_stripes_added</span></code> is retained for compatibility
+with existing documentation; the stripes now originate in the realistic
+acquisition simulation rather than a second post-normalisation corruption.</p>
+</section>
+<section id="generated-figures-and-provenance">
+<h2>Generated figures and provenance<a class="headerlink" href="#generated-figures-and-provenance" title="Link to this heading">#</a></h2>
+<p>Existing projection, sinogram, residual, rescaling and histogram filenames are
+preserved. Reconstruction images compare the ideal, corrupted, outlier-corrected
+and stripe-filtered data using FBP3d_tomobar on a small slab around the selected
+detector row. They illustrate ring artefacts without reconstructing the entire
+3D volume. Reconstruction images share the ideal reconstruction’s display
+range; method input/output images also share contrast limits. Residuals show
+absolute input/output differences, not error relative to the ideal model.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">dark_flat_field_correction_input</span></code> and <code class="docutils literal notranslate"><span class="pre">dark_flat_field_correction</span></code>
+image pairs show raw detector counts and corrected transmission before the
+negative logarithm. Transmission uses a fixed 0–1.1 display range; raw counts
+use robust contrast limits. The existing <code class="docutils literal notranslate"><span class="pre">normalisation</span></code> images show the
+subsequent line integrals after <code class="docutils literal notranslate"><span class="pre">minus_log</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">generation_manifest.json</span></code> records the parameters, settings, display limits
+and clipping count. PNGs are overwritten when rerunning into the same folder;
+use a different <code class="docutils literal notranslate"><span class="pre">--output</span></code> directory to retain an earlier image set.</p>
+</section>
+<section id="useful-options">
+<h2>Useful options<a class="headerlink" href="#useful-options" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--crop</span> <span class="pre">N</span></code> trims N pixels from each edge of saved data and reconstruction
+images (default: 30), making artefacts easier to inspect. Use <code class="docutils literal notranslate"><span class="pre">--crop</span> <span class="pre">0</span></code> to
+save full views. An axis with at most <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">N</span></code> pixels is left intact, preserving
+short calibration stacks and small smoke-test views. Processing and display
+limits use the full data; histogram counts use the cropped projection.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--row</span></code> and <code class="docutils literal notranslate"><span class="pre">--projection</span></code> select the views (defaults: middle detector row
+and one-quarter of the projection count).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--gpu-rows</span></code> bounds GPU workspace through detector-row blocks. Median and
+outlier filters include neighbour halos at block boundaries. Realistic
+synthesis still needs the complete projection array in CPU memory.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--methods</span> <span class="pre">remove_outlier</span> <span class="pre">raven_filter</span> <span class="pre">reconstruction</span></code> selects examples.
+Normalisation and raw/calibration/ideal illustrations are always produced.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--synthesis-only</span></code> saves only raw, calibration and ideal PNGs without CUDA.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--sinogram-shape</span> <span class="pre">24</span> <span class="pre">48</span> <span class="pre">64</span> <span class="pre">--output</span> <span class="pre">/tmp/method-images</span></code> is a small smoke run.</p></li>
+</ul>
+<p>The generation logic is adapted from TomoPhantom’s Apache-2.0-licensed NeXus
+generator; the NeXus-writing code is deliberately omitted.</p>
+</section>
+<section id="download-the-script-and-settings">
+<h2>Download the script and settings<a class="headerlink" href="#download-the-script-and-settings" title="Link to this heading">#</a></h2>
+<p>Run the script from a compatible library checkout. Download the files for
+inspection or keep them together when using the script outside the checkout:</p>
+<ul class="simple">
+<li><p><a class="reference download internal" download="" href="../_downloads/2e8431461c3b4f950c1c19629cb1da52/methods_to_generate_images.py"><code class="xref download docutils literal notranslate"><span class="pre">Image-generation</span> <span class="pre">script</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/958bf606c6201790481ba9b351f13470/artefacts.json"><code class="xref download docutils literal notranslate"><span class="pre">Artefact</span> <span class="pre">settings</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../_downloads/954ffec62a153e9c393e318e259aaea3/flat_settings.json"><code class="xref download docutils literal notranslate"><span class="pre">Flat-field</span> <span class="pre">settings</span></code></a></p></li>
+</ul>
+<p>The two JSON configurations used for the default examples are shown below.</p>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Artefact settings</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"zingers_percentage"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"zingers_modulus"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"stripes_percentage"</span><span class="p">:</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"stripes_maxthickness"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"stripes_intensity"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"stripes_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"full"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"stripes_variability"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.002</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"verbose"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+</details><details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Flat-field settings</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"detectors_miscallibration"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"variations_number"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"arguments_Bessel"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"specklesize"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"kbar"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"sigmasmooth"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"jitter_projections"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+<section id="example-reconstruction-comparison">
+<h2>Example reconstruction comparison<a class="headerlink" href="#example-reconstruction-comparison" title="Link to this heading">#</a></h2>
+<p>These images use the same reconstruction settings and display range. The
+middle image retains detector stripes and noise after zinger removal; the
+last applies <code class="docutils literal notranslate"><span class="pre">remove_all_stripe</span></code> before reconstruction.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<tbody>
+<tr class="row-odd"><td><figure class="align-default" id="id1">
+<img alt="Synthetic reconstruction with strong zinger streaks." src="../_images/raw_data_recon.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 105 </span><span class="caption-text">Before correction.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</td>
+<td><figure class="align-default" id="id2">
+<img alt="Synthetic reconstruction after zinger removal with ring artefacts remaining." src="../_images/data_stripes_added_recon.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 106 </span><span class="caption-text">After zinger removal.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</td>
+<td><figure class="align-default" id="id3">
+<img alt="Synthetic reconstruction after zinger and stripe removal." src="../_images/remove_all_stripe_recon.png" />
+<figcaption>
+<p><span class="caption-number">Fig. 107 </span><span class="caption-text">After stripe removal.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>See <a class="reference internal" href="../reference/methods.html"><span class="doc">Method guides</span></a> for individual method explanations and further
+before/after examples.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../benchmarks/center_vo_i12_dataset1.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Performance benchmark: Vo centre finding on I12 dataset 1</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tomophantom-resources">TomoPhantom resources</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#requirements">Requirements</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-generator">Run the generator</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-data-is-generated">How the data is generated</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generated-figures-and-provenance">Generated figures and provenance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-options">Useful options</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#download-the-script-and-settings">Download the script and settings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#example-reconstruction-comparison">Example reconstruction comparison</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Imaging Team
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Diamond Light Source.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 09, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

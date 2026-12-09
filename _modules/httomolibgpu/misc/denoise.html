@@ -1,0 +1,1205 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>httomolibgpu.misc.denoise &#8212; HTTomolibGPU Documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/general.css?v=5713e73a" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=171379fc"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=fd10adb8"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/httomolibgpu/misc/denoise';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="v7.0" />
+    <meta name="docbuild:last-update" content="Dec 09, 2026"/>
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo-httomolibgpu-light.svg" class="logo__image only-light" alt="HTTomolibGPU"/>
+    <img src="../../../_static/logo-httomolibgpu-dark.svg" class="logo__image only-dark pst-js-only" alt="HTTomolibGPU"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/about.html">About HTTomolibGPU</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/httomo.html">Run with HTTomo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../introduction/workflow.html">Data conventions and a first reconstruction</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference guides</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../reference/methods.html">Method guides</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/normalisation_methods.html">Normalisation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/normalisation/dark_flat_field_correction.html">Dark and flat field correction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/normalisation/minus_log.html">Negative logarithm</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/geometry_methods.html">Geometry, stitching and resampling</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/geometry/average_projection_frames.html">Average consecutive projection frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/geometry/data_resampler.html">Resample detector slices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/geometry/distortion_correction_proj_discorpy.html">Correct detector distortion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/geometry/seam_blend_stitched_data.html">Blend stitched projection seams</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/geometry/sino_360_to_180.html">Convert 360-degree sinograms to 180 degrees</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/correction_methods.html">Data correction methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/correction/median_filter.html">Median filter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/correction/outlier_removal.html">Outliers removal filter</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/stripe_removal_methods.html">Stripe Removal methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/stripe_removal/remove_stripe_based_sorting.html">Remove stripes by sorting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/stripe_removal/remove_all_stripe.html">Remove stripes combo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/stripe_removal/raven_filter.html">Raven filter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/stripe_removal/remove_stripe_ti.html">Remove stripes Titarenko</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/stripe_removal/remove_stripe_fw.html">Fourier–wavelet stripe removal</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/phase_contrast_methods.html">Phase retrieval</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/phase/paganin_filter.html">Paganin phase retrieval</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/cor_finder_methods.html">Centre of Rotation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/cor_finder/find_center_metric_recon.html">Find center by metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/cor_finder/find_center_vo.html">Vo centre-of-rotation search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/cor_finder/find_center_360.html">Find the centre and overlap in a 360-degree scan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/cor_finder/find_center_pc.html">Phase-correlation centre finding</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/reconstruction_methods.html">Image reconstruction methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/LPRec3d_tomobar.html">Log-Polar 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/FBP3d_tomobar.html">FBP3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/FBP2d_astra.html">FBP2D (ASTRA-Toolbox)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/regularisation.html">Regularisation options</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/FISTA3d_tomobar.html">FISTA 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/ADMM3d_tomobar.html">ADMM 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/CGLS3d_tomobar.html">CGLS 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/SIRT3d_tomobar.html">SIRT 3D (ToMoBAR)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/iterative_alignment.html">Iterative projection alignment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/reconstruction/OSEM3d_tomobar.html">Ordered-subsets expectation maximisation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/denoising_methods.html">Denoising methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/total_variation_ROF.html">Total Variation denoising (ROF)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/total_variation_PD.html">Total Variation denoising (PD)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/total_variation_SB.html">Total Variation denoising (Split Bregman)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/total_variation_FGP.html">Total Variation denoising (FGP)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/total_generalised_variation.html">Total Generalised Variation denoising (TGV)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/nonlinear_diffusion.html">Nonlinear diffusion denoising (NDF)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/denoising/non_local_means.html">Non-local means denoising</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/rescale_methods.html">Data rescale methods</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/rescale/rescale_to_int.html">Rescale to integers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../reference/methods_list/utilities_methods.html">Developer and image utilities</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/argsort_with_reverse.html">Sorting and inverse sorting indices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/data_checker.html">Check data for invalid values</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/gradient_energy.html">Image gradient metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/image_entropy.html">Image entropy metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/load_cuda_module.html">Load and compile a CUDA kernel module</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/require_gpu.html">Require a CUDA device</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/round_up.html">Round away from zero</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/sharpness_metric.html">Laplacian sharpness metric</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/square_mask_bounds.html">Square crop bounds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../reference/methods_list/utilities/to_uint16.html">Convert an image to uint16</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../reference/api.html">API reference</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.prep.alignment.html">Alignment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.prep.normalize.html">Normalisation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.prep.phase.html">Phase retrieval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.prep.stripe.html">Stripe removal</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.recon.algorithm.html">Reconstruction algorithms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.recon.rotation.html">Centre of rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.corr.html">Corrections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.denoise.html">Denoising</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.morph.html">Morphology and resampling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.rescale.html">Rescaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.blend.html">Blending</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.utils.html">Data checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.misc.sorting.html">Sorting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.cupywrapper.html">CuPy compatibility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../api/httomolibgpu.cuda_kernels.html">CUDA kernels</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../bibliography/biblio.html">Bibliography</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Validation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../validation/index.html">Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../validation/reconstruction/index.html">Reconstruction</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/fbp2d_i12_dataset1.html">FBP2D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/fbp3d_i12_dataset1.html">FBP3D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/fbp3d_i12_dataset5.html">FBP3D · I12 dataset 5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/fbp3d_i13_dataset3.html">FBP3D · I13 dataset 3</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/lprec3d_i12_dataset1.html">LPRec3D · I12 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/lprec3d_i13_dataset1.html">LPRec3D · I13 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/lprec3d_i13_dataset2.html">LPRec3D · I13 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/direct/lprec3d_k11_dataset2.html">LPRec3D · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/iterative/cgls3d_k11_dataset2.html">CGLS · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/iterative/sirt3d_k11_dataset2.html">SIRT · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/regularised/fista3d_k11_dataset2.html">FISTA · K11 dataset 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/regularised/fista3d_geant4_dataset1.html">FISTA · GEANT4 dataset 1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/reconstruction/regularised/admm3d_k11_dataset2.html">ADMM · K11 dataset 2</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../validation/rotation/index.html">Centre of rotation and 360-degree scans</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/rotation/center_vo.html">Vo centre finding across datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/rotation/center_pc.html">Phase correlation on opposing projections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/rotation/center_360.html">360-degree overlap and stitching</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../validation/preprocessing/index.html">Preprocessing</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/preprocessing/paganin_reconstruction.html">Paganin reconstruction of a biological sample</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/preprocessing/stripe_removal.html">Five stripe-removal methods</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../validation/denoising/index.html">Denoising</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/denoising/denoising_peppers.html">ToMoBAR denoisers · Pepper image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../validation/denoising/denoising_shepp_logan_3d.html">All denoisers · 3D Shepp–Logan</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Performance benchmarks</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../benchmarks/index.html">Performance benchmarks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../benchmarks/fbp3d_i13_dataset2.html">FBP3D TomoBAR · I13 dataset 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../benchmarks/lprec3d_i13_dataset2.html">LPRec3D TomoBAR — I13 dataset 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../benchmarks/center_vo_i12_dataset1.html">Vo centre finding · I12 dataset 1</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Data and figure generation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../../scripts/README.html">Generate realistic data and figures</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/DiamondLightSource/httomolibgpu" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/DiamondLightSource/httomolibgpu/issues/new?title=Issue%20on%20page%20%2F_modules/httomolibgpu/misc/denoise.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1></h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for httomolibgpu.misc.denoise</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Copyright 2022 Diamond Light Source Ltd.</span>
+<span class="c1">#</span>
+<span class="c1"># Licensed under the Apache License, Version 2.0 (the "License");</span>
+<span class="c1"># you may not use this file except in compliance with the License.</span>
+<span class="c1"># You may obtain a copy of the License at</span>
+<span class="c1">#</span>
+<span class="c1">#     http://www.apache.org/licenses/LICENSE-2.0</span>
+<span class="c1">#</span>
+<span class="c1"># Unless required by applicable law or agreed to in writing, software</span>
+<span class="c1"># distributed under the License is distributed on an "AS IS" BASIS,</span>
+<span class="c1"># WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span class="c1"># See the License for the specific language governing permissions and</span>
+<span class="c1"># limitations under the License.</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># Created By  : Tomography Team at DLS &lt;scientificsoftware@diamond.ac.uk&gt;</span>
+<span class="c1"># Created Date: 18/December/2024</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="sd">"""Module for data denoising. For more detailed information see :ref:`data_denoising_module`:</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.total_variation_ROF`</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.total_variation_PD`</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.total_variation_SB`</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.total_variation_FGP`</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.total_generalised_variation`</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.nonlinear_diffusion`</span>
+
+<span class="sd">* :func:`~httomolibgpu.misc.denoise.non_local_means`</span>
+
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Integral</span><span class="p">,</span> <span class="n">Real</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">httomolibgpu</span><span class="w"> </span><span class="kn">import</span> <span class="n">cupywrapper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">httomolibgpu.cuda_kernels</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_cuda_module</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">httomolibgpu.misc.utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">__check_if_data_3D_array</span><span class="p">,</span>
+    <span class="n">__check_if_data_correct_type</span><span class="p">,</span>
+    <span class="n">__check_if_data_ndim</span><span class="p">,</span>
+    <span class="n">__check_if_positive_nonzero</span><span class="p">,</span>
+    <span class="n">__check_variable_type</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">cp</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">cp</span>
+<span class="n">cupy_run</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">cupy_run</span>
+
+
+<span class="k">if</span> <span class="n">cupy_run</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">tomobar.regularisers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">FGP_TV_cupy</span><span class="p">,</span>
+        <span class="n">NDF_cupy</span><span class="p">,</span>
+        <span class="n">PD_TV_cupy</span><span class="p">,</span>
+        <span class="n">ROF_TV_cupy</span><span class="p">,</span>
+        <span class="n">SB_TV_cupy</span><span class="p">,</span>
+        <span class="n">TGV_cupy</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">ROF_TV_cupy</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">_UnavailableGPU</span><span class="p">(</span><span class="s2">"ROF_TV_cupy"</span><span class="p">)</span>
+    <span class="n">PD_TV_cupy</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">_UnavailableGPU</span><span class="p">(</span><span class="s2">"PD_TV_cupy"</span><span class="p">)</span>
+    <span class="n">SB_TV_cupy</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">_UnavailableGPU</span><span class="p">(</span><span class="s2">"SB_TV_cupy"</span><span class="p">)</span>
+    <span class="n">FGP_TV_cupy</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">_UnavailableGPU</span><span class="p">(</span><span class="s2">"FGP_TV_cupy"</span><span class="p">)</span>
+    <span class="n">TGV_cupy</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">_UnavailableGPU</span><span class="p">(</span><span class="s2">"TGV_cupy"</span><span class="p">)</span>
+    <span class="n">NDF_cupy</span> <span class="o">=</span> <span class="n">cupywrapper</span><span class="o">.</span><span class="n">_UnavailableGPU</span><span class="p">(</span><span class="s2">"NDF_cupy"</span><span class="p">)</span>
+
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"non_local_means"</span><span class="p">,</span>
+    <span class="s2">"total_variation_ROF"</span><span class="p">,</span>
+    <span class="s2">"total_variation_PD"</span><span class="p">,</span>
+    <span class="s2">"total_variation_SB"</span><span class="p">,</span>
+    <span class="s2">"total_variation_FGP"</span><span class="p">,</span>
+    <span class="s2">"total_generalised_variation"</span><span class="p">,</span>
+    <span class="s2">"nonlinear_diffusion"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_non_local_means</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">search_radius</span><span class="p">,</span> <span class="n">patch_radius</span><span class="p">,</span> <span class="n">num_neighbours</span><span class="p">,</span> <span class="n">full_3d</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Validate NLM inputs using the common data and parameter checks."""</span>
+    <span class="n">methods_name</span> <span class="o">=</span> <span class="s2">"non_local_means"</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cupy_run</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"non_local_means requires CuPy and an accessible CUDA GPU"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"data must be a CuPy array"</span><span class="p">)</span>
+    <span class="n">__check_if_data_ndim</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_if_data_correct_type</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="s2">"float32"</span><span class="p">],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span>
+        <span class="n">full_3d</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"full_3d"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">,</span> <span class="n">type_error</span><span class="o">=</span><span class="ne">TypeError</span>
+    <span class="p">)</span>
+    <span class="n">volume_mode</span> <span class="o">=</span> <span class="n">full_3d</span> <span class="ow">and</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span>
+    <span class="n">spatial_shape</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span> <span class="k">if</span> <span class="n">volume_mode</span> <span class="k">else</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="p">[</span><span class="n">Real</span><span class="p">],</span> <span class="s2">"h"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">,</span> <span class="n">type_error</span><span class="o">=</span><span class="ne">TypeError</span><span class="p">)</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+    <span class="n">__check_if_positive_nonzero</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="s2">"h"</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isfinite</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">)</span> <span class="ow">or</span> <span class="n">h</span> <span class="o">*</span> <span class="n">h</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"h must have a finite, non-zero square"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"search_radius"</span><span class="p">,</span> <span class="n">search_radius</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"patch_radius"</span><span class="p">,</span> <span class="n">patch_radius</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"num_neighbours"</span><span class="p">,</span> <span class="n">num_neighbours</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">__check_variable_type</span><span class="p">(</span>
+            <span class="n">value</span><span class="p">,</span> <span class="p">[</span><span class="n">Integral</span><span class="p">],</span> <span class="n">name</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">,</span> <span class="n">type_error</span><span class="o">=</span><span class="ne">TypeError</span>
+        <span class="p">)</span>
+        <span class="n">__check_if_positive_nonzero</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">methods_name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must fit int32"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">num_neighbours</span> <span class="o">&gt;</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">search_radius</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">**</span> <span class="nb">len</span><span class="p">(</span><span class="n">spatial_shape</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"num_neighbours exceeds the number of non-self candidates"</span><span class="p">)</span>
+    <span class="n">height</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">depth</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"image dimensions must fit int32"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">h</span><span class="p">,</span> <span class="n">volume_mode</span><span class="p">,</span> <span class="n">spatial_shape</span>
+
+
+<div class="viewcode-block" id="non_local_means">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.non_local_means">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">non_local_means</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">h</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
+    <span class="n">search_radius</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="n">patch_radius</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">num_neighbours</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">full_3d</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""GPU non-local means denoising. See :ref:`method_non_local_means`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cp.ndarray</span>
+<span class="sd">        CuPy float32 image (Y, X) or volume (Z, Y, X); input is not modified.</span>
+<span class="sd">    h : float</span>
+<span class="sd">        Positive finite smoothing strength in intensity units. Patch distances</span>
+<span class="sd">        are summed, not averaged; retune when changing patch size or dimension.</span>
+<span class="sd">    search_radius : int</span>
+<span class="sd">        Nonnegative search-window half-width; zero returns a copy.</span>
+<span class="sd">    patch_radius : int</span>
+<span class="sd">        Nonnegative patch half-width and Gaussian weighting sigma; zero compares pixels.</span>
+<span class="sd">    num_neighbours : int</span>
+<span class="sd">        Strongest non-self matches to average; 0 uses all. Positive values must</span>
+<span class="sd">        not exceed (2 * search_radius + 1)**D - 1 for processing dimension D.</span>
+<span class="sd">    full_3d : bool</span>
+<span class="sd">        True uses cubic volume patches; False filters each Z slice independently.</span>
+<span class="sd">        A 2D input always uses 2D processing.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If data is not a CuPy array, or a parameter has an invalid type.</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If shape, dtype, or a parameter value is invalid.</span>
+<span class="sd">    """</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">volume_mode</span><span class="p">,</span> <span class="n">spatial_shape</span> <span class="o">=</span> <span class="n">_validate_non_local_means</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">search_radius</span><span class="p">,</span> <span class="n">patch_radius</span><span class="p">,</span> <span class="n">num_neighbours</span><span class="p">,</span> <span class="n">full_3d</span>
+    <span class="p">)</span>
+    <span class="n">height</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mi">1</span>
+
+    <span class="c1"># Offsets beyond the image extent can never contribute to any patch.</span>
+    <span class="n">patch_extent</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">patch_radius</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">spatial_shape</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">search_extent</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">search_radius</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">spatial_shape</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">max_candidates</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">for</span> <span class="n">size</span> <span class="ow">in</span> <span class="n">spatial_shape</span><span class="p">:</span>
+        <span class="n">max_candidates</span> <span class="o">*=</span> <span class="nb">min</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">search_extent</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">neighbours</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">num_neighbours</span><span class="p">),</span> <span class="n">max_candidates</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">data</span><span class="o">.</span><span class="n">device</span><span class="p">:</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="n">offsets</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">-</span><span class="n">patch_extent</span><span class="p">,</span> <span class="n">patch_extent</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">patch_radius</span><span class="p">:</span>
+            <span class="n">gaussian</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">offsets</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">patch_radius</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">gaussian</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cp</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="n">kernel_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"non_local_means_kernel&lt;</span><span class="si">{</span><span class="n">neighbours</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">volume_mode</span><span class="p">)</span><span class="si">}</span><span class="s2">&gt;"</span>
+        <span class="n">module</span> <span class="o">=</span> <span class="n">load_cuda_module</span><span class="p">(</span><span class="s2">"non_local_means"</span><span class="p">,</span> <span class="n">name_expressions</span><span class="o">=</span><span class="p">[</span><span class="n">kernel_name</span><span class="p">])</span>
+        <span class="n">kernel</span> <span class="o">=</span> <span class="n">module</span><span class="o">.</span><span class="n">get_function</span><span class="p">(</span><span class="n">kernel_name</span><span class="p">)</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="p">(</span><span class="mi">128</span><span class="p">,)</span>
+        <span class="n">grid</span> <span class="o">=</span> <span class="p">((</span><span class="n">data</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="n">block</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">block</span><span class="p">[</span><span class="mi">0</span><span class="p">],)</span>
+        <span class="n">kernel</span><span class="p">(</span>
+            <span class="n">grid</span><span class="p">,</span>
+            <span class="n">block</span><span class="p">,</span>
+            <span class="p">(</span>
+                <span class="n">source</span><span class="p">,</span>
+                <span class="n">output</span><span class="p">,</span>
+                <span class="n">gaussian</span><span class="p">,</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">(</span><span class="n">depth</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">(</span><span class="n">height</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">(</span><span class="n">width</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">(</span><span class="n">search_extent</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">(</span><span class="n">patch_extent</span><span class="p">),</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">h</span> <span class="o">*</span> <span class="n">h</span><span class="p">),</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">output</span></div>
+
+
+
+<div class="viewcode-block" id="total_variation_ROF">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_ROF">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">total_variation_ROF</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e-05</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3000</span><span class="p">,</span>
+    <span class="n">time_marching_parameter</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Smoothed ROF-TV denoising. See :ref:`method_total_variation_ROF`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cp.ndarray</span>
+<span class="sd">        Finite float32 CuPy volume (Z, Y, X); use (1, Y, X) for a 2D image.</span>
+<span class="sd">        Input is not modified.</span>
+<span class="sd">    regularisation_parameter : float</span>
+<span class="sd">        Nonnegative smoothing strength; larger values smooth more. Zero disables it.</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        Positive fixed iteration count.</span>
+<span class="sd">    time_marching_parameter : float</span>
+<span class="sd">        Positive explicit time step; smaller values may need more iterations.</span>
+<span class="sd">    gpu_id : int</span>
+<span class="sd">        CUDA device index; input must reside on this device.</span>
+<span class="sd">    half_precision : bool</span>
+<span class="sd">        Use float16 auxiliary fields; image and output remain float32.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the input array is not float32 data type.</span>
+<span class="sd">    """</span>
+    <span class="c1">### Data and parameters checks ###</span>
+    <span class="n">methods_name</span> <span class="o">=</span> <span class="s2">"total_variation_ROF"</span>
+    <span class="n">__check_if_data_3D_array</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_if_data_correct_type</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span> <span class="n">accepted_type</span><span class="o">=</span><span class="p">[</span><span class="s2">"float32"</span><span class="p">],</span> <span class="n">methods_name</span><span class="o">=</span><span class="n">methods_name</span>
+    <span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="s2">"regularisation_parameter"</span><span class="p">,</span>
+        <span class="p">[],</span>
+        <span class="n">methods_name</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">iterations</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"iterations"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span>
+        <span class="n">time_marching_parameter</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="s2">"time_marching_parameter"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span>
+    <span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">gpu_id</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"gpu_id"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">half_precision</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"half_precision"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="c1">###################################</span>
+
+    <span class="k">return</span> <span class="n">ROF_TV_cupy</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="p">,</span>
+        <span class="n">time_marching_parameter</span><span class="p">,</span>
+        <span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="total_variation_PD">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_PD">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">total_variation_PD</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1e-05</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+    <span class="n">isotropic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">nonnegativity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">lipschitz_const</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">8.0</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Primal-dual TV denoising. See :ref:`method_total_variation_PD`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cp.ndarray</span>
+<span class="sd">        Finite float32 CuPy volume (Z, Y, X); use (1, Y, X) for a 2D image.</span>
+<span class="sd">        Input is not modified.</span>
+<span class="sd">    regularisation_parameter : float, int</span>
+<span class="sd">        Nonnegative smoothing strength; larger values smooth more. Zero disables it.</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        Positive fixed iteration count.</span>
+<span class="sd">    isotropic : bool</span>
+<span class="sd">        True: isotropic TV; False: anisotropic TV.</span>
+<span class="sd">    nonnegativity : bool</span>
+<span class="sd">        Project image values to &gt;= 0, including at zero strength.</span>
+<span class="sd">    lipschitz_const : float or int</span>
+<span class="sd">        Positive squared gradient-operator bound; minimum 4 * spatial_ndim.</span>
+<span class="sd">    gpu_id : int</span>
+<span class="sd">        CUDA device index; input must reside on this device.</span>
+<span class="sd">    half_precision : bool</span>
+<span class="sd">        Use float16 auxiliary fields; image and output remain float32.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    ValueError</span>
+<span class="sd">        If the input array is not float32 data type.</span>
+<span class="sd">    """</span>
+
+    <span class="c1">### Data and parameters checks ###</span>
+    <span class="n">methods_name</span> <span class="o">=</span> <span class="s2">"total_variation_PD"</span>
+    <span class="n">__check_if_data_3D_array</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_if_data_correct_type</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span> <span class="n">accepted_type</span><span class="o">=</span><span class="p">[</span><span class="s2">"float32"</span><span class="p">],</span> <span class="n">methods_name</span><span class="o">=</span><span class="n">methods_name</span>
+    <span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="s2">"regularisation_parameter"</span><span class="p">,</span>
+        <span class="p">[],</span>
+        <span class="n">methods_name</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">iterations</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"iterations"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">isotropic</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"isotropic"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">nonnegativity</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"nonnegativity"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span>
+        <span class="n">lipschitz_const</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"lipschitz_const"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span>
+    <span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">gpu_id</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"gpu_id"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">half_precision</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"half_precision"</span><span class="p">,</span> <span class="p">[],</span> <span class="n">methods_name</span><span class="p">)</span>
+    <span class="c1">###################################</span>
+
+    <span class="n">methodTV</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isotropic</span><span class="p">:</span>
+        <span class="n">methodTV</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="n">nonneg</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">nonnegativity</span><span class="p">:</span>
+        <span class="n">nonneg</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">PD_TV_cupy</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="p">,</span>
+        <span class="n">methodTV</span><span class="p">,</span>
+        <span class="n">nonneg</span><span class="p">,</span>
+        <span class="n">lipschitz_const</span><span class="p">,</span>
+        <span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_tomobar_denoiser</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">nonnegativity</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">(),</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Share the PD-TV wrapper contract; ToMoBAR validates parameter ranges."""</span>
+    <span class="n">cupywrapper</span><span class="o">.</span><span class="n">require_gpu</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">device_index</span><span class="o">=</span><span class="n">gpu_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"data must be a CuPy array"</span><span class="p">)</span>
+    <span class="n">__check_if_data_3D_array</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">method</span><span class="p">)</span>
+    <span class="n">__check_if_data_correct_type</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="p">[</span><span class="s2">"float32"</span><span class="p">],</span> <span class="n">method</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">value</span><span class="p">,</span> <span class="n">types</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="n">regularisation_parameter</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"regularisation_parameter"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">iterations</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"iterations"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">nonnegativity</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"nonnegativity"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">gpu_id</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"gpu_id"</span><span class="p">),</span>
+        <span class="p">(</span><span class="n">half_precision</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"half_precision"</span><span class="p">),</span>
+        <span class="o">*</span><span class="n">parameters</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">__check_variable_type</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">types</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="p">[],</span> <span class="n">method</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="total_variation_SB">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_SB">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">total_variation_SB</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+    <span class="n">isotropic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">nonnegativity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Split Bregman TV denoising. See :ref:`method_total_variation_SB`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cupy.ndarray</span>
+<span class="sd">        Finite float32 CuPy volume (Z, Y, X); use (1, Y, X) for a 2D image.</span>
+<span class="sd">        Input is not modified.</span>
+<span class="sd">    regularisation_parameter : float or int</span>
+<span class="sd">        Nonnegative smoothing strength; larger values smooth more. Zero disables it.</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        Positive fixed iteration count.</span>
+<span class="sd">    isotropic : bool</span>
+<span class="sd">        True: isotropic TV; False: anisotropic TV.</span>
+<span class="sd">    nonnegativity : bool</span>
+<span class="sd">        Project image values to &gt;= 0, including at zero strength.</span>
+<span class="sd">    gpu_id : int</span>
+<span class="sd">        CUDA device index; input must reside on this device.</span>
+<span class="sd">    half_precision : bool</span>
+<span class="sd">        Use float16 auxiliary fields; image and output remain float32.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_tomobar_denoiser</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="s2">"total_variation_SB"</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="p">,</span>
+        <span class="n">nonnegativity</span><span class="p">,</span>
+        <span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="p">,</span>
+        <span class="p">((</span><span class="n">isotropic</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"isotropic"</span><span class="p">),),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">SB_TV_cupy</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="o">=</span><span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span>
+        <span class="n">methodTV</span><span class="o">=</span><span class="mi">0</span> <span class="k">if</span> <span class="n">isotropic</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">nonneg</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">nonnegativity</span><span class="p">),</span>
+        <span class="n">gpu_id</span><span class="o">=</span><span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="o">=</span><span class="n">half_precision</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="total_variation_FGP">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_variation_FGP">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">total_variation_FGP</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+    <span class="n">isotropic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">nonnegativity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fast Gradient Projection TV denoising. See :ref:`method_total_variation_FGP`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cupy.ndarray</span>
+<span class="sd">        Finite float32 CuPy volume (Z, Y, X); use (1, Y, X) for a 2D image.</span>
+<span class="sd">        Input is not modified.</span>
+<span class="sd">    regularisation_parameter : float or int</span>
+<span class="sd">        Nonnegative smoothing strength; larger values smooth more. Zero disables it.</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        Positive fixed iteration count.</span>
+<span class="sd">    isotropic : bool</span>
+<span class="sd">        True: isotropic TV; False: anisotropic TV.</span>
+<span class="sd">    nonnegativity : bool</span>
+<span class="sd">        Project image values to &gt;= 0, including at zero strength.</span>
+<span class="sd">    gpu_id : int</span>
+<span class="sd">        CUDA device index; input must reside on this device.</span>
+<span class="sd">    half_precision : bool</span>
+<span class="sd">        Use float16 auxiliary fields; image and output remain float32.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_tomobar_denoiser</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="s2">"total_variation_FGP"</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="p">,</span>
+        <span class="n">nonnegativity</span><span class="p">,</span>
+        <span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="p">,</span>
+        <span class="p">((</span><span class="n">isotropic</span><span class="p">,</span> <span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="s2">"isotropic"</span><span class="p">),),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">FGP_TV_cupy</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="o">=</span><span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span>
+        <span class="n">methodTV</span><span class="o">=</span><span class="mi">0</span> <span class="k">if</span> <span class="n">isotropic</span> <span class="k">else</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">nonneg</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">nonnegativity</span><span class="p">),</span>
+        <span class="n">gpu_id</span><span class="o">=</span><span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="o">=</span><span class="n">half_precision</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="total_generalised_variation">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.total_generalised_variation">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">total_generalised_variation</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+    <span class="n">alpha1</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">alpha0</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
+    <span class="n">lipschitz_const</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">12.0</span><span class="p">,</span>
+    <span class="n">nonnegativity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Second-order TGV denoising. See :ref:`method_total_generalised_variation`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cupy.ndarray</span>
+<span class="sd">        Finite float32 CuPy volume (Z, Y, X); use (1, Y, X) for a 2D image.</span>
+<span class="sd">        Input is not modified.</span>
+<span class="sd">    regularisation_parameter : float or int</span>
+<span class="sd">        Nonnegative smoothing strength; larger values smooth more. Zero disables it.</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        Positive fixed iteration count.</span>
+<span class="sd">    alpha1 : float</span>
+<span class="sd">        Positive first-order TGV weight.</span>
+<span class="sd">    alpha0 : float</span>
+<span class="sd">        Positive second-order TGV weight.</span>
+<span class="sd">    lipschitz_const : float</span>
+<span class="sd">        Positive squared derivative-operator bound; minimum 8 * spatial_ndim + 2.</span>
+<span class="sd">    nonnegativity : bool</span>
+<span class="sd">        Project image values to &gt;= 0, including at zero strength.</span>
+<span class="sd">    gpu_id : int</span>
+<span class="sd">        CUDA device index; input must reside on this device.</span>
+<span class="sd">    half_precision : bool</span>
+<span class="sd">        Use float16 auxiliary fields; image and output remain float32.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_tomobar_denoiser</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="s2">"total_generalised_variation"</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="p">,</span>
+        <span class="n">nonnegativity</span><span class="p">,</span>
+        <span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="p">,</span>
+        <span class="p">(</span>
+            <span class="p">(</span><span class="n">alpha1</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"alpha1"</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">alpha0</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"alpha0"</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">lipschitz_const</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"lipschitz_const"</span><span class="p">),</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">TGV_cupy</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="o">=</span><span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span>
+        <span class="n">alpha1</span><span class="o">=</span><span class="n">alpha1</span><span class="p">,</span>
+        <span class="n">alpha0</span><span class="o">=</span><span class="n">alpha0</span><span class="p">,</span>
+        <span class="n">lipschitz_const</span><span class="o">=</span><span class="n">lipschitz_const</span><span class="p">,</span>
+        <span class="n">nonneg</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">nonnegativity</span><span class="p">),</span>
+        <span class="n">gpu_id</span><span class="o">=</span><span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="o">=</span><span class="n">half_precision</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="nonlinear_diffusion">
+<a class="viewcode-back" href="../../../api/httomolibgpu.misc.denoise.html#httomolibgpu.misc.denoise.nonlinear_diffusion">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">nonlinear_diffusion</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">:</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">regularisation_parameter</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">150</span><span class="p">,</span>
+    <span class="n">sigma</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span>
+    <span class="n">time_marching_parameter</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.005</span><span class="p">,</span>
+    <span class="n">penalty_type</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="n">nonnegativity</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">half_precision</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">cp</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Edge-preserving diffusion denoising. See :ref:`method_nonlinear_diffusion`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data : cupy.ndarray</span>
+<span class="sd">        Finite float32 CuPy volume (Z, Y, X); use (1, Y, X) for a 2D image.</span>
+<span class="sd">        Input is not modified.</span>
+<span class="sd">    regularisation_parameter : float or int</span>
+<span class="sd">        Nonnegative smoothing strength; larger values smooth more. Zero disables it.</span>
+<span class="sd">    iterations : int</span>
+<span class="sd">        Positive fixed iteration count.</span>
+<span class="sd">    sigma : float</span>
+<span class="sd">        Nonnegative edge parameter; effective threshold is sigma / sqrt(2).</span>
+<span class="sd">        Zero selects linear diffusion.</span>
+<span class="sd">    time_marching_parameter : float</span>
+<span class="sd">        Positive requested time step; ToMoBAR caps it internally for stability.</span>
+<span class="sd">    penalty_type : int</span>
+<span class="sd">        1 Huber, 2 Perona-Malik, 3 Tukey, 4 truncated quadratic,</span>
+<span class="sd">        5 truncated Huber. Types 2--5 are nonconvex.</span>
+<span class="sd">    nonnegativity : bool</span>
+<span class="sd">        Project image values to &gt;= 0, including at zero strength.</span>
+<span class="sd">    gpu_id : int</span>
+<span class="sd">        CUDA device index; input must reside on this device.</span>
+<span class="sd">    half_precision : bool</span>
+<span class="sd">        Must be False; NDF supports float32 only.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    cupy.ndarray</span>
+<span class="sd">        C-contiguous float32 denoised array, same shape and device as input.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_tomobar_denoiser</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="s2">"nonlinear_diffusion"</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="p">,</span>
+        <span class="n">nonnegativity</span><span class="p">,</span>
+        <span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="p">,</span>
+        <span class="p">(</span>
+            <span class="p">(</span><span class="n">sigma</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"sigma"</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">time_marching_parameter</span><span class="p">,</span> <span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="s2">"time_marching_parameter"</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">penalty_type</span><span class="p">,</span> <span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="s2">"penalty_type"</span><span class="p">),</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">NDF_cupy</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span>
+        <span class="n">regularisation_parameter</span><span class="o">=</span><span class="n">regularisation_parameter</span><span class="p">,</span>
+        <span class="n">iterations</span><span class="o">=</span><span class="n">iterations</span><span class="p">,</span>
+        <span class="n">sigma</span><span class="o">=</span><span class="n">sigma</span><span class="p">,</span>
+        <span class="n">time_marching_parameter</span><span class="o">=</span><span class="n">time_marching_parameter</span><span class="p">,</span>
+        <span class="n">penalty_type</span><span class="o">=</span><span class="n">penalty_type</span><span class="p">,</span>
+        <span class="n">nonneg</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">nonnegativity</span><span class="p">),</span>
+        <span class="n">gpu_id</span><span class="o">=</span><span class="n">gpu_id</span><span class="p">,</span>
+        <span class="n">half_precision</span><span class="o">=</span><span class="n">half_precision</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Imaging Team
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Diamond Light Source.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 09, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
