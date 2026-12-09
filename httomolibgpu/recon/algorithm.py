@@ -1098,9 +1098,9 @@ def iterative_alignment(
     recon_mask_radius: Optional[float] = 2.0,
     gpu_id: int = 0,
     *,
-    iterations: int = 20,
+    alignment_cycles: int = 20,
     reconstruction_method: Literal[
-        "Landweber", "SIRT", "CGLS", "FISTA", "ADMM", "OSEM"
+        "Landweber", "SIRT", "CGLS", "FISTA", "ADMM", "OSEM", "FBP", "FBP3d_tomobar"
     ] = "SIRT",
     reconstruction_iterations: int = 1,
     final_reconstruction_iterations: Optional[int] = None,
@@ -1108,7 +1108,6 @@ def iterative_alignment(
     initial: Optional[Union[np.ndarray, cp.ndarray]] = None,
     detector_shifts: Optional[np.ndarray] = None,
     solver_options: Optional[dict] = None,
-    regularisation: Optional["Regularisation"] = None,
     upsample_factor: int = 10,
     normalization: Optional[Literal["phase"]] = None,
     registration_backend: Literal["httomolibgpu", "skimage"] = "httomolibgpu",
@@ -1145,31 +1144,38 @@ def iterative_alignment(
         Registration uses full-grid images before masking.
     gpu_id : int, optional
         CUDA device index. CuPy input must reside on this device.
-    iterations : int, optional
+    alignment_cycles : int, optional
         Positive maximum reconstruction/registration cycles.
     reconstruction_method : str, optional
-        Inner solver: Landweber, SIRT, CGLS, FISTA, ADMM or OSEM.
+        Reconstruction: Landweber, SIRT, CGLS, FISTA, ADMM, OSEM or
+        FBP3d_tomobar (alias FBP). FBP uses full-view 3D filtered backprojection.
     reconstruction_iterations : int, optional
-        Positive inner iterations per alignment cycle; subset solvers visit
+        Positive inner iterations per alignment cycle for iterative methods only; subset solvers visit
         all subsets per iteration.
+        FBP performs one pass and requires 1.
     final_reconstruction_iterations : int, optional
         Positive iterations on final geometry; None uses reconstruction_iterations.
+        FBP requires None or 1.
     subsets_number : int, optional
-        Subset count; Landweber/SIRT/CGLS require 1. ADMM uses all views.
+        Subset count; Landweber/SIRT/CGLS/FBP require 1. ADMM uses all views.
     initial : numpy.ndarray or cupy.ndarray, optional
         NumPy/CuPy warm start with the requested output size, in
         (Y, detector row, X) order. It is zero-padded onto an enlarged working
         grid when needed. None uses solver defaults: ones for SIRT/OSEM,
         zeros otherwise.
+        Not supported for FBP.
     detector_shifts : numpy.ndarray, optional
         Initial NumPy offsets, shape (views, 2), horizontal then vertical pixels.
         Geometry offsets have the opposite sign to measured image motion.
     solver_options : dict, optional
         Native inner-solver options; nonnegativity defaults to True. Weights
-        use data axis order. See :ref:`method_iterative_alignment`.
-    regularisation : tomobar.options.Regularisation, optional
-        Native ToMoBAR Regularisation object; alternatively set in solver_options,
-        but not both. Uses native objective-strength scaling.
+        use data axis order. Set regularisation with a native
+        tomobar.options.Regularisation object or a dictionary of its fields
+        under the "regularisation" key (suitable for YAML);
+        it uses native objective-strength scaling and is not supported for FBP.
+        See :ref:`method_iterative_alignment`.
+        FBP accepts filter_type, cutoff_freq, clear_gpu_cache and nonnegativity;
+        use native ToMoBAR option names, not filter_freq_cutoff.
     upsample_factor : int, optional
         Positive registration upsampling; resolution is about 1 / upsample_factor pixels.
     normalization : {None, "phase"}, optional
@@ -1181,7 +1187,7 @@ def iterative_alignment(
     registration_sigma : float or list or tuple, optional
         Nonnegative Gaussian width in detector pixels for registration only;
         default 0 disables filtering. A sequence gives per-cycle widths, holding
-        the last value thereafter; length must not exceed iterations.
+        the last value thereafter; length must not exceed alignment_cycles.
         Filtering precedes centring/tapering and leaves reconstruction data unchanged.
     relaxation : float, optional
         Shift-update damping in (0, 1]; distinct from inner ADMM relaxation.
@@ -1230,6 +1236,13 @@ def iterative_alignment(
     )
     if not isinstance(data, cp.ndarray):
         raise TypeError("data must be a CuPy array")
+    if isinstance(solver_options, dict) and isinstance(
+        solver_options.get("regularisation"), dict
+    ):
+        solver_options = solver_options.copy()
+        solver_options["regularisation"] = Regularisation(
+            **solver_options["regularisation"]
+        )
     scan, grid, padding, output_shape = _build_iterative_reconstruction_geometry(
         data.shape, angles, center, detector_pad, recon_size
     )
@@ -1265,13 +1278,12 @@ def iterative_alignment(
             result = reconstructor.align(
                 data,
                 input_axes=input_data_axis_labels,
-                iterations=iterations,
+                iterations=alignment_cycles,
                 reconstruction_method=reconstruction_method,
                 reconstruction_iterations=reconstruction_iterations,
                 final_reconstruction_iterations=final_reconstruction_iterations,
                 initial=initial,
                 solver_options=solver_options,
-                regularisation=regularisation,
                 upsample_factor=upsample_factor,
                 normalization=normalization,
                 registration_backend=registration_backend,

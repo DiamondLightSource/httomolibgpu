@@ -53,14 +53,17 @@ def test_alignment_axes_options_and_exports(
     factory = MagicMock(return_value=backend)
     monkeypatch.setattr(algorithm, "IterativeReconstructor", factory)
     regularisation = algorithm.Regularisation(strength=0.01)
-    options = {"nonnegativity": False, "data_solver": "cg"}
+    options = {
+        "nonnegativity": False,
+        "data_solver": "cg",
+        "regularisation": regularisation,
+    }
     controls = dict(
-        iterations=4,
+        alignment_cycles=4,
         reconstruction_method="ADMM",
         reconstruction_iterations=2,
         final_reconstruction_iterations=3,
         solver_options=options,
-        regularisation=regularisation,
         upsample_factor=20,
         normalization="phase",
         registration_backend="skimage",
@@ -102,7 +105,11 @@ def test_alignment_axes_options_and_exports(
         cp.asnumpy(cp.asarray(native_initial)), expected_initial
     )
     assert forwarded.pop("input_axes") == ["angles", "detY", "detX"]
-    assert forwarded == controls
+    assert forwarded.pop("iterations") == controls["alignment_cycles"]
+    assert forwarded == {
+        key: value for key, value in controls.items() if key != "alignment_cycles"
+    }
+    assert forwarded["solver_options"] is options
     np.testing.assert_array_equal(
         cp.asnumpy(cp.asarray(initial)), cp.asnumpy(cp.asarray(saved_initial))
     )
@@ -143,6 +150,8 @@ def test_alignment_defaults_and_cleanup_on_failure(monkeypatch):
         )
     assert backend.align.call_args.kwargs["registration_backend"] == "httomolibgpu"
     assert backend.align.call_args.kwargs["initial"] is None
+    assert backend.align.call_args.kwargs["iterations"] == 20
+    assert "regularisation" not in backend.align.call_args.kwargs
     assert backend.align.call_args.kwargs["registration_sigma"] == 0.0
     assert backend.align.call_args.kwargs["convergence_patience"] == 3
     assert backend.align.call_args.kwargs["residual_tolerance"] == 1e-3
@@ -192,7 +201,7 @@ def test_alignment_gpu_recovers_translations(ensure_clean_memory, padding):
         detector_pad=padding,
         recon_size=32,
         initial=truth.swapaxes(0, 1),
-        iterations=5,
+        alignment_cycles=5,
         reconstruction_iterations=1,
         recon_mask_radius=None,
         taper=False,
@@ -223,3 +232,64 @@ def test_alignment_rejects_invalid_diagnostics_flag(monkeypatch, value):
             return_diagnostics=value,
         )
     factory.assert_not_called()
+
+
+@pytest.mark.parametrize("method", ["FBP", "FBP3d_tomobar"])
+def test_alignment_forwards_direct_reconstruction_method(monkeypatch, method):
+    data = cp.zeros((5, 3, 16), dtype=cp.float32)
+    native = cp.ones((3, 12, 12), dtype=cp.float32)
+    backend = MagicMock()
+    backend.__enter__.return_value = backend
+    backend.align.return_value = backend_result(native, 5)
+    monkeypatch.setattr(
+        algorithm, "IterativeReconstructor", MagicMock(return_value=backend)
+    )
+    options = {"filter_type": "SINC", "cutoff_freq": 0.35}
+
+    image, shifts = algorithm.iterative_alignment(
+        data,
+        np.linspace(0, np.pi, 5),
+        recon_size=12,
+        reconstruction_method=method,
+        solver_options=options,
+    )
+
+    assert backend.align.call_args.kwargs["reconstruction_method"] == method
+    assert backend.align.call_args.kwargs["reconstruction_iterations"] == 1
+    assert backend.align.call_args.kwargs["initial"] is None
+    assert backend.align.call_args.kwargs["iterations"] == 20
+    assert "regularisation" not in backend.align.call_args.kwargs
+    assert backend.align.call_args.kwargs["solver_options"] is options
+    assert image.shape == (12, 3, 12)
+    assert shifts.shape == (5, 2)
+    backend.__exit__.assert_called_once_with(None, None, None)
+
+
+def test_alignment_converts_yaml_regularisation_without_mutating_options(monkeypatch):
+    backend = MagicMock()
+    backend.__enter__.return_value = backend
+    backend.align.return_value = backend_result(cp.zeros((3, 12, 12)), 5)
+    monkeypatch.setattr(
+        algorithm, "IterativeReconstructor", MagicMock(return_value=backend)
+    )
+    settings = {
+        "method": "SB_TV",
+        "strength": 1e-4,
+        "iterations": 50,
+        "tv_type": 0,
+        "half_precision": False,
+    }
+    options = {"regularisation": settings, "nonnegativity": False}
+    algorithm.iterative_alignment(
+        cp.zeros((5, 3, 16), dtype=cp.float32),
+        np.arange(5.0),
+        recon_size=12,
+        reconstruction_method="FISTA",
+        solver_options=options,
+    )
+    forwarded = backend.align.call_args.kwargs["solver_options"]
+    assert forwarded is not options
+    assert forwarded["regularisation"] == algorithm.Regularisation(**settings)
+    assert forwarded["nonnegativity"] is False
+    assert options == {"regularisation": settings, "nonnegativity": False}
+    assert options["regularisation"] is settings

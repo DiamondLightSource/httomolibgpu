@@ -30,10 +30,12 @@ logarithm first. OSEM instead expects nonnegative emission measurements.
         center=127.5,
         reconstruction_method="FISTA",
         subsets_number=1,
-        iterations=20,
+        alignment_cycles=20,
         reconstruction_iterations=2,
-        regularisation=Regularisation(method="PD_TV", strength=1e-4),
-        solver_options={"nonnegativity": True},
+        solver_options={
+            "nonnegativity": True,
+            "regularisation": Regularisation(method="PD_TV", strength=1e-4),
+        },
         max_shift=2.0,
     )
     # volume: C-contiguous float32 (Y, detector row, X).
@@ -45,6 +47,29 @@ GPU phase correlation is the default; ``registration_backend="skimage"`` selects
 CPU registration with per-view transfers. Inner solvers and regularisation use
 native ToMoBAR options and objective scaling. Alignment ``relaxation`` damps
 shift updates; ADMM's separate relaxation belongs in ``solver_options``.
+
+Use ``reconstruction_method="FBP3d_tomobar"`` (alias ``"FBP"``) for direct
+3D filtered backprojection within the alignment loop. Set ``subsets_number=1``
+and ``reconstruction_iterations=1``; ``final_reconstruction_iterations`` must
+be None or 1. Each cycle reconstructs once, followed by one final reconstruction
+after the last geometry update. FBP does not accept ``initial``, regularisation,
+weights or iterative solver controls. For example:
+
+.. code-block:: python
+
+    volume, shifts = iterative_alignment(
+        data,
+        angles,
+        reconstruction_method="FBP3d_tomobar",
+        solver_options={"filter_type": "SINC", "cutoff_freq": 0.35},
+        alignment_cycles=20,
+    )
+
+The FBP options use native ToMoBAR names: ``filter_type``, ``cutoff_freq``,
+``clear_gpu_cache`` and ``nonnegativity``. Cache clearing and nonnegativity
+are True by default. The standalone wrapper's ``filter_freq_cutoff`` corresponds
+to ``cutoff_freq`` here. Masking and cropping apply to the returned volume;
+registration uses full-grid reconstructions.
 
 Offsets have the opposite sign to measured image motion. ``detector_shifts``
 can supply an initial offset array, including offsets from a previous run.
@@ -95,7 +120,7 @@ is the number of completed alignment cycles; array-valued diagnostics use NumPy.
 Use ``registration_sigma=1.0`` for fixed Gaussian smoothing of both registration
 images, or a schedule such as ``registration_sigma=[2.0] * 5 + [1.0] * 5 + [0.0]``
 for coarse-to-fine filtering. Widths are in detector pixels; the last entry is held
-for subsequent cycles, and the sequence length must not exceed ``iterations``.
+for subsequent cycles, and the sequence length must not exceed ``alignment_cycles``.
 The default 0 disables filtering. Filtering precedes centring/tapering and affects
 registration only, with both CPU and GPU backends; measured reconstruction data
 are unchanged. Low-pass projection matching is discussed by
@@ -113,7 +138,10 @@ can revoke convergence. A small correction does not guarantee absolute accuracy.
 closed before return; no live ToMoBAR solver state is retained.
 
 ``solver_options`` supplies native inner-solver controls, with nonnegativity
-True by default. Keep ``initial``, ``input_axes``, ``iterations`` and
+True by default. Supply regularisation as
+``solver_options={"regularisation": Regularisation(...)}``, using a native
+``tomobar.options.Regularisation`` object or a dictionary of its fields
+(for example, in an HTTomo YAML pipeline). Keep ``initial``, ``input_axes``, ``iterations`` and
 ``recon_mask_radius`` out of this dictionary; the wrapper sets them through its
 dedicated controls. Weights follow the input projection axis order. Fidelity
 and diagnostics options accept native ``tomobar.options.DataFidelity`` and
@@ -158,3 +186,24 @@ padded detector width. The returned image is centrally cropped to
 image uses this requested output size and is embedded in the working grid
 with zero padding. Registration uses the full working grid; masking precedes
 the final output crop.
+
+HTTomo YAML regularisation
+-------------------------
+
+Use a nested mapping instead of a Python constructor; the wrapper converts it
+to a ``Regularisation`` object. For example::
+
+    - module_path: httomolibgpu.recon.algorithm
+      method: iterative_alignment
+      parameters:
+        reconstruction_method: FISTA
+        alignment_cycles: 20
+        reconstruction_iterations: 2
+        solver_options:
+          nonnegativity: false
+          regularisation:
+            method: SB_TV
+            strength: 0.0001
+            iterations: 50
+            tv_type: 0
+            half_precision: false
