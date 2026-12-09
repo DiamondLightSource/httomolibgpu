@@ -188,7 +188,7 @@ with zero padding. Registration uses the full working grid; masking precedes
 the final output crop.
 
 HTTomo YAML regularisation
--------------------------
+--------------------------
 
 Use a nested mapping instead of a Python constructor; the wrapper converts it
 to a ``Regularisation`` object. For example::
